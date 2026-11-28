@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CampusConnect | Jobs</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/jobs.css">
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+
+        <h1>CampusConnect</h1>
+
+        <p>
+            Campus Placement and Recruitment Management System
+        </p>
+
+    </header>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="jobs.html" aria-current="page">Jobs</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+
+    </nav>
+
+
+    <main class="jobs-page">
+
+        <!-- PAGE INTRODUCTION -->
+
+        <section class="jobs-intro">
+
+            <h2>Explore Job Opportunities</h2>
+
+            <p>
+                Discover internships and full-time opportunities
+                that match your qualifications.
+            </p>
+
+        </section>
+
+
+        <!-- JOB FILTERS -->
+
+        <section class="card job-filters">
+
+            <h3>Filter Jobs</h3>
+
+            <form id="filter-form">
+
+                <div class="filter-grid">
+
+                    <div class="filter-group full-width">
+
+                        <label for="search">
+                            Search Jobs
+                        </label>
+
+                        <input type="search"
+                               id="search"
+                               name="search"
+                               placeholder="Search job title or company">
+
+                    </div>
+
+
+                    <div class="filter-group">
+
+                        <label for="branch">Branch</label>
+
+                        <select id="branch" name="branch">
+
+                            <option value="">All Branches</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="IT">IT</option>
+                            <option value="EE">EE</option>
+                            <option value="ME">ME</option>
+                            <option value="CE">CE</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="filter-group">
+
+                        <label for="cgpa">Your CGPA</label>
+
+                        <input type="number"
+                               id="cgpa"
+                               name="cgpa"
+                               min="0"
+                               max="10"
+                               step="0.01"
+                               placeholder="Example: 8.25">
+
+                    </div>
+
+
+                    <div class="filter-group">
+
+                        <label for="jobType">Job Type</label>
+
+                        <select id="jobType" name="jobType">
+
+                            <option value="">All Job Types</option>
+                            <option value="FULL_TIME">Full-time</option>
+                            <option value="PART_TIME">Part-time</option>
+                            <option value="INTERNSHIP">Internship</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="filter-group">
+
+                        <label for="location">Location</label>
+
+                        <select id="location" name="location">
+
+                            <option value="">All Locations</option>
+                            <option value="Bengaluru">Bengaluru</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Pune">Pune</option>
+                            <option value="Remote">Remote</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="filter-actions">
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled>
+
+                        Search Jobs
+
+                    </button>
+
+
+                    <button type="reset"
+                            class="btn btn-outline">
+
+                        Reset Filters
+
+                    </button>
+
+                </div>
+
+                <p class="demo-note">
+                    Search functionality will be enabled
+                    during JavaScript development.
+                </p>
+
+            </form>
+
+        </section>
+
+
+        <!-- JOB LISTINGS -->
+
+        <section id="job-listings">
+
+            <div class="listing-heading">
+
+                <h2>Available Opportunities</h2>
+
+                <span class="job-count">3 Jobs</span>
+
+            </div>
+
+
+            <!-- JOB 1 -->
+
+            <article class="job-card" id="job-101">
+
+                <div class="job-header">
+
+                    <div>
+
+                        <h3>Java Developer</h3>
+
+                        <p class="company-name">
+                            Example Technologies
+                        </p>
+
+                    </div>
+
+                    <span class="job-type">Full-time</span>
+
+                </div>
+
+
+                <div class="job-meta">
+
+                    <span>Bengaluru</span>
+
+                    <span>₹6-8 LPA</span>
+
+                    <span>5 Vacancies</span>
+
+                </div>
+
+
+                <p class="job-description">
+
+                    Develop and maintain backend applications
+                    using Java, Spring Boot and relational databases.
+
+                </p>
+
+
+                <h4>Required Skills</h4>
+
+                <div class="skills-list">
+
+                    <span class="skill-tag">Java</span>
+                    <span class="skill-tag">OOP</span>
+                    <span class="skill-tag">MySQL</span>
+                    <span class="skill-tag">Spring Boot</span>
+                    <span class="skill-tag">Problem Solving</span>
+
+                </div>
+
+
+                <div class="eligibility-box">
+
+                    <h4>Eligibility Criteria</h4>
+
+                    <div class="eligibility-grid">
+
+                        <div>
+                            <span>Eligible Branches</span>
+                            <strong>CSE, ECE, IT</strong>
+                        </div>
+
+                        <div>
+                            <span>Minimum CGPA</span>
+                            <strong>7.0</strong>
+                        </div>
+
+                        <div>
+                            <span>Graduation Year</span>
+                            <strong>2027</strong>
+                        </div>
+
+                        <div>
+                            <span>Maximum Backlogs</span>
+                            <strong>0</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="job-footer">
+
+                    <p class="deadline">
+
+                        Application Deadline:
+
+                        <time datetime="2026-12-20">
+                            20 Dec 2026
+                        </time>
+
+                    </p>
+
+
+                    <div class="job-actions">
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                disabled>
+
+                            Apply Now
+
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline"
+                                disabled>
+
+                            Save Job
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- JOB 2 -->
+
+            <article class="job-card" id="job-102">
+
+                <div class="job-header">
+
+                    <div>
+
+                        <h3>Embedded Systems Engineer</h3>
+
+                        <p class="company-name">
+                            Example Electronics
+                        </p>
+
+                    </div>
+
+                    <span class="job-type">Full-time</span>
+
+                </div>
+
+
+                <div class="job-meta">
+
+                    <span>Hyderabad</span>
+
+                    <span>₹5-7 LPA</span>
+
+                </div>
+
+
+                <p class="job-description">
+
+                    Design, develop and test embedded systems,
+                    microcontroller-based applications
+                    and electronic devices.
+
+                </p>
+
+
+                <h4>Required Skills</h4>
+
+                <div class="skills-list">
+
+                    <span class="skill-tag">C</span>
+                    <span class="skill-tag">Embedded Systems</span>
+                    <span class="skill-tag">Microcontrollers</span>
+                    <span class="skill-tag">Digital Electronics</span>
+                    <span class="skill-tag">Communication Protocols</span>
+
+                </div>
+
+
+                <div class="eligibility-box">
+
+                    <h4>Eligibility Criteria</h4>
+
+                    <div class="eligibility-grid">
+
+                        <div>
+                            <span>Eligible Branches</span>
+                            <strong>ECE, EE</strong>
+                        </div>
+
+                        <div>
+                            <span>Minimum CGPA</span>
+                            <strong>7.5</strong>
+                        </div>
+
+                        <div>
+                            <span>Graduation Year</span>
+                            <strong>2027</strong>
+                        </div>
+
+                        <div>
+                            <span>Maximum Backlogs</span>
+                            <strong>0</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="job-footer">
+
+                    <p class="deadline">
+
+                        Application Deadline:
+
+                        <time datetime="2026-12-25">
+                            25 Dec 2026
+                        </time>
+
+                    </p>
+
+
+                    <div class="job-actions">
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                disabled>
+
+                            Apply Now
+
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline"
+                                disabled>
+
+                            Save Job
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- JOB 3 -->
+
+            <article class="job-card" id="job-103">
+
+                <div class="job-header">
+
+                    <div>
+
+                        <h3>Software Developer Intern</h3>
+
+                        <p class="company-name">
+                            Example Solutions
+                        </p>
+
+                    </div>
+
+                    <span class="job-type">Internship</span>
+
+                </div>
+
+
+                <div class="job-meta">
+
+                    <span>Kolkata</span>
+
+                    <span>₹20,000/month</span>
+
+                    <span>6 Months</span>
+
+                </div>
+
+
+                <p class="job-description">
+
+                    Work with the development team to build,
+                    test and maintain web applications.
+
+                </p>
+
+
+                <h4>Required Skills</h4>
+
+                <div class="skills-list">
+
+                    <span class="skill-tag">HTML</span>
+                    <span class="skill-tag">CSS</span>
+                    <span class="skill-tag">JavaScript</span>
+                    <span class="skill-tag">SQL</span>
+                    <span class="skill-tag">Git</span>
+
+                </div>
+
+
+                <div class="eligibility-box">
+
+                    <h4>Eligibility Criteria</h4>
+
+                    <div class="eligibility-grid">
+
+                        <div>
+                            <span>Eligible Branches</span>
+                            <strong>All Branches</strong>
+                        </div>
+
+                        <div>
+                            <span>Minimum CGPA</span>
+                            <strong>6.5</strong>
+                        </div>
+
+                        <div>
+                            <span>Graduation Year</span>
+                            <strong>2027, 2028</strong>
+                        </div>
+
+                        <div>
+                            <span>Maximum Backlogs</span>
+                            <strong>1</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="job-footer">
+
+                    <p class="deadline">
+
+                        Application Deadline:
+
+                        <time datetime="2026-12-30">
+                            30 Dec 2026
+                        </time>
+
+                    </p>
+
+
+                    <div class="job-actions">
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                disabled>
+
+                            Apply Now
+
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline"
+                                disabled>
+
+                            Save Job
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <p class="demo-note">
+
+                All job listings contain fictional demonstration data.
+                Applications and saved jobs will be enabled later.
+
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>Connecting students with career opportunities.</p>
+
+        <p>&copy; 2026 CampusConnect</p>
+
+    </footer>
+
+</body>
+
+</html>

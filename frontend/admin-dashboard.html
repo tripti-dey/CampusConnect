@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CampusConnect | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+        <h1>CampusConnect</h1>
+        <p>Admin and Placement Management Dashboard</p>
+    </header>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="admin-dashboard.html"
+           aria-current="page">Dashboard</a>
+
+        <a href="#students">Students</a>
+        <a href="#recruiters">Recruiters</a>
+        <a href="#jobs">Jobs</a>
+        <a href="#applications">Applications</a>
+        <a href="#reports">Reports</a>
+        <a href="#announcements">Announcements</a>
+
+        <button type="button" disabled>Logout</button>
+
+    </nav>
+
+
+    <main class="dashboard-page admin-page">
+
+
+        <!-- WELCOME SECTION -->
+
+        <section class="dashboard-welcome">
+
+            <h2>Welcome, Administrator!</h2>
+
+            <p>
+                Monitor and manage campus placement activities.
+            </p>
+
+            <p class="demo-note">
+                Demonstration dashboard with fictional data.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid admin-stats"
+                 aria-label="Placement statistics">
+
+            <article class="stat-card">
+                <h3>Registered Students</h3>
+                <p class="stat-number">250</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Recruiters</h3>
+                <p class="stat-number">25</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Job Opportunities</h3>
+                <p class="stat-number">40</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Total Applications</h3>
+                <p class="stat-number">180</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Placed Students</h3>
+                <p class="stat-number text-success">85</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Pending Approvals</h3>
+                <p class="stat-number text-warning">5</p>
+            </article>
+
+        </section>
+
+
+        <!-- STUDENT MANAGEMENT -->
+
+        <section class="card" id="students">
+
+            <h2>Student Management</h2>
+
+            <form id="student-filter-form"
+                  class="dashboard-filter">
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+
+                        <label for="studentSearch">
+                            Search Students
+                        </label>
+
+                        <input type="search"
+                               id="studentSearch"
+                               name="studentSearch"
+                               placeholder="Search by name or roll number">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="studentBranch">Branch</label>
+
+                        <select id="studentBranch"
+                                name="studentBranch">
+
+                            <option value="">All Branches</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="IT">IT</option>
+                            <option value="EE">EE</option>
+                            <option value="ME">ME</option>
+                            <option value="CE">CE</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="accountStatus">
+                            Account Status
+                        </label>
+
+                        <select id="accountStatus"
+                                name="accountStatus">
+
+                            <option value="">All Statuses</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" disabled>
+                        Search Students
+                    </button>
+
+                    <button type="reset"
+                            class="btn btn-outline">
+                        Clear Filters
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Roll Number</th>
+                            <th>Branch</th>
+                            <th>CGPA</th>
+                            <th>Placement</th>
+                            <th>Account Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>STU001</td>
+                            <td>Rahul Sharma</td>
+                            <td>ECE001</td>
+                            <td>ECE</td>
+                            <td>8.25</td>
+
+                            <td>
+                                <span class="status status-warning">
+                                    Not Placed
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status status-success">
+                                    Active
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" disabled>View</button>
+                                    <button type="button" disabled>Deactivate</button>
+                                </div>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>STU002</td>
+                            <td>Aman Verma</td>
+                            <td>CSE001</td>
+                            <td>CSE</td>
+                            <td>8.70</td>
+
+                            <td>
+                                <span class="status status-warning">
+                                    Not Placed
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status status-success">
+                                    Active
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" disabled>View</button>
+                                    <button type="button" disabled>Deactivate</button>
+                                </div>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>STU003</td>
+                            <td>Sneha Das</td>
+                            <td>IT001</td>
+                            <td>IT</td>
+                            <td>9.10</td>
+
+                            <td>
+                                <span class="status status-success">
+                                    Placed
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status status-success">
+                                    Active
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" disabled>View</button>
+                                    <button type="button" disabled>Deactivate</button>
+                                </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECRUITER MANAGEMENT -->
+
+        <section class="card" id="recruiters">
+
+            <h2>Recruiter Management</h2>
+
+            <h3>Pending Recruiter Approvals</h3>
+
+            <div class="approval-list">
+
+                <article class="approval-card">
+
+                    <div class="approval-info">
+
+                        <h4>Example Analytics</h4>
+
+                        <p>Recruiter ID: REC004</p>
+                        <p>Recruiter: Arjun Singh</p>
+                        <p>Industry: Data Analytics</p>
+
+                        <span class="status status-warning">
+                            Pending Approval
+                        </span>
+
+                    </div>
+
+                    <div class="approval-actions">
+
+                        <button type="button"
+                                class="btn btn-success"
+                                disabled>
+                            Approve
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-danger"
+                                disabled>
+                            Reject
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <article class="approval-card">
+
+                    <div class="approval-info">
+
+                        <h4>Example Innovations</h4>
+
+                        <p>Recruiter ID: REC005</p>
+                        <p>Recruiter: Neha Roy</p>
+                        <p>Industry: Information Technology</p>
+
+                        <span class="status status-warning">
+                            Pending Approval
+                        </span>
+
+                    </div>
+
+                    <div class="approval-actions">
+
+                        <button type="button"
+                                class="btn btn-success"
+                                disabled>
+                            Approve
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-danger"
+                                disabled>
+                            Reject
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <h3>Approved Recruiters</h3>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Recruiter ID</th>
+                            <th>Recruiter Name</th>
+                            <th>Company</th>
+                            <th>Jobs Posted</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>REC001</td>
+                            <td>Priya Sharma</td>
+                            <td>Example Technologies</td>
+                            <td>5</td>
+
+                            <td>
+                                <span class="status status-success">
+                                    Approved
+                                </span>
+                            </td>
+
+                            <td>
+                                <button type="button" disabled>
+                                    Suspend
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>REC002</td>
+                            <td>Vikram Das</td>
+                            <td>Example Electronics</td>
+                            <td>3</td>
+
+                            <td>
+                                <span class="status status-success">
+                                    Approved
+                                </span>
+                            </td>
+
+                            <td>
+                                <button type="button" disabled>
+                                    Suspend
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- JOB MANAGEMENT -->
+
+        <section class="card" id="jobs">
+
+            <div class="section-heading">
+
+                <h2>Job Management</h2>
+
+                <a href="jobs.html"
+                   class="btn btn-outline">
+                    View Jobs
+                </a>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Minimum CGPA</th>
+                            <th>Deadline</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>JOB101</td>
+                            <td>Java Developer</td>
+                            <td>Example Technologies</td>
+                            <td>7.0</td>
+                            <td>20 Dec 2026</td>
+
+                            <td>
+                                <div class="table-actions">
+
+                                    <a href="jobs.html#job-101"
+                                       class="btn btn-outline">View</a>
+
+                                    <button type="button" disabled>
+                                        Remove
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>JOB102</td>
+                            <td>Embedded Systems Engineer</td>
+                            <td>Example Electronics</td>
+                            <td>7.5</td>
+                            <td>25 Dec 2026</td>
+
+                            <td>
+                                <div class="table-actions">
+
+                                    <a href="jobs.html#job-102"
+                                       class="btn btn-outline">View</a>
+
+                                    <button type="button" disabled>
+                                        Remove
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>JOB103</td>
+                            <td>Software Developer Intern</td>
+                            <td>Example Solutions</td>
+                            <td>6.5</td>
+                            <td>30 Dec 2026</td>
+
+                            <td>
+                                <div class="table-actions">
+
+                                    <a href="jobs.html#job-103"
+                                       class="btn btn-outline">View</a>
+
+                                    <button type="button" disabled>
+                                        Remove
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- APPLICATION MANAGEMENT -->
+
+        <section class="card" id="applications">
+
+            <h2>Application Management</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Application ID</th>
+                            <th>Student</th>
+                            <th>Job Role</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>APP001</td>
+                            <td>Rahul Sharma</td>
+                            <td>Java Developer</td>
+                            <td>Example Technologies</td>
+                            <td>
+                                <span class="status status-success">
+                                    Shortlisted
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>APP004</td>
+                            <td>Aman Verma</td>
+                            <td>Java Developer</td>
+                            <td>Example Technologies</td>
+                            <td>
+                                <span class="status status-warning">
+                                    Pending
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>APP005</td>
+                            <td>Sneha Das</td>
+                            <td>Software Intern</td>
+                            <td>Example Technologies</td>
+                            <td>
+                                <span class="status status-success">
+                                    Selected
+                                </span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLACEMENT REPORTS -->
+
+        <section class="card" id="reports">
+
+            <h2>Placement Reports</h2>
+
+            <div class="placement-summary">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h3>Overall Placement Rate</h3>
+                        <p>85 out of 250 students placed</p>
+                    </div>
+
+                    <strong class="placement-percentage">
+                        34%
+                    </strong>
+
+                </div>
+
+                <progress class="placement-progress"
+                          value="85"
+                          max="250"
+                          aria-label="Overall placement progress">
+                    34%
+                </progress>
+
+            </div>
+
+
+            <!-- BRANCH-WISE PLACEMENT -->
+
+            <h3>Branch-wise Placement Statistics</h3>
+
+            <div class="branch-report">
+
+                <div class="report-row">
+                    <span>CSE</span>
+                    <progress value="40" max="80"
+                              aria-label="CSE placement">50%</progress>
+                    <strong>50%</strong>
+                </div>
+
+                <div class="report-row">
+                    <span>ECE</span>
+                    <progress value="25" max="60"
+                              aria-label="ECE placement">41.67%</progress>
+                    <strong>41.67%</strong>
+                </div>
+
+                <div class="report-row">
+                    <span>IT</span>
+                    <progress value="15" max="40"
+                              aria-label="IT placement">37.5%</progress>
+                    <strong>37.5%</strong>
+                </div>
+
+                <div class="report-row">
+                    <span>EE</span>
+                    <progress value="5" max="30"
+                              aria-label="EE placement">16.67%</progress>
+                    <strong>16.67%</strong>
+                </div>
+
+                <div class="report-row">
+                    <span>ME</span>
+                    <progress value="0" max="25"
+                              aria-label="ME placement">0%</progress>
+                    <strong>0%</strong>
+                </div>
+
+                <div class="report-row">
+                    <span>CE</span>
+                    <progress value="0" max="15"
+                              aria-label="CE placement">0%</progress>
+                    <strong>0%</strong>
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th>Total Students</th>
+                            <th>Placed</th>
+                            <th>Not Placed</th>
+                            <th>Placement Rate</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>CSE</td>
+                            <td>80</td>
+                            <td>40</td>
+                            <td>40</td>
+                            <td>50%</td>
+                        </tr>
+
+                        <tr>
+                            <td>ECE</td>
+                            <td>60</td>
+                            <td>25</td>
+                            <td>35</td>
+                            <td>41.67%</td>
+                        </tr>
+
+                        <tr>
+                            <td>IT</td>
+                            <td>40</td>
+                            <td>15</td>
+                            <td>25</td>
+                            <td>37.5%</td>
+                        </tr>
+
+                        <tr>
+                            <td>EE</td>
+                            <td>30</td>
+                            <td>5</td>
+                            <td>25</td>
+                            <td>16.67%</td>
+                        </tr>
+
+                        <tr>
+                            <td>ME</td>
+                            <td>25</td>
+                            <td>0</td>
+                            <td>25</td>
+                            <td>0%</td>
+                        </tr>
+
+                        <tr>
+                            <td>CE</td>
+                            <td>15</td>
+                            <td>0</td>
+                            <td>15</td>
+                            <td>0%</td>
+                        </tr>
+
+                    </tbody>
+
+                    <tfoot>
+
+                        <tr>
+                            <th>Total</th>
+                            <th>250</th>
+                            <th>85</th>
+                            <th>165</th>
+                            <th>34%</th>
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANNOUNCEMENTS -->
+
+        <section class="card" id="announcements">
+
+            <h2>Publish Announcement</h2>
+
+            <p>
+                Share important placement updates
+                with students and recruiters.
+            </p>
+
+            <form id="announcement-form" method="post">
+
+                <div class="form-group">
+
+                    <label for="announcementTitle">
+                        Announcement Title
+                    </label>
+
+                    <input type="text"
+                           id="announcementTitle"
+                           name="announcementTitle"
+                           placeholder="Enter announcement title"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="audience">Target Audience</label>
+
+                    <select id="audience"
+                            name="audience"
+                            required>
+
+                        <option value="">Select Audience</option>
+                        <option value="ALL">Everyone</option>
+                        <option value="STUDENT">Students</option>
+                        <option value="RECRUITER">Recruiters</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="message">Message</label>
+
+                    <textarea id="message"
+                              name="message"
+                              rows="5"
+                              maxlength="1000"
+                              placeholder="Write your announcement..."
+                              required></textarea>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" disabled>
+                        Publish Announcement
+                    </button>
+
+                    <button type="reset"
+                            class="btn btn-outline">
+                        Clear Form
+                    </button>
+
+                </div>
+
+                <p class="form-note">
+                    Announcement publishing will be enabled
+                    after backend integration.
+                </p>
+
+            </form>
+
+            <hr>
+
+            <h3>Recent Announcements</h3>
+
+            <ul class="notification-list">
+
+                <li>
+
+                    <strong>Upcoming Campus Placement Drive</strong>
+
+                    <p>
+                        Students are advised to complete their
+                        profiles and prepare their resumes.
+                    </p>
+
+                    <small>
+                        Published:
+                        <time datetime="2026-11-27">
+                            27 Nov 2026
+                        </time>
+                    </small>
+
+                </li>
+
+            </ul>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <section class="card">
+
+            <h2>Quick Actions</h2>
+
+            <div class="quick-actions">
+
+                <a href="#students" class="btn btn-outline">
+                    Manage Students
+                </a>
+
+                <a href="#recruiters" class="btn btn-outline">
+                    Review Recruiters
+                </a>
+
+                <a href="#reports" class="btn btn-outline">
+                    View Reports
+                </a>
+
+                <a href="#announcements" class="btn btn-primary">
+                    Publish Announcement
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>Connecting students with career opportunities.</p>
+
+        <p>&copy; 2026 CampusConnect</p>
+
+    </footer>
+
+</body>
+
+</html>
