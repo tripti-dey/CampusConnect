@@ -273,3 +273,74 @@ textarea::placeholder {
     margin-top: 5px;
     margin-bottom: 0;
 }
+/* Password Visibility Toggle */
+
+.password-container {
+    position: relative;
+}
+
+.password-container input {
+    padding-right: 75px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--accent-color);
+    font-size: 13px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.password-container .toggle-password:hover {
+    background: transparent;
+    color: white;
+}
+/* Form Validation */
+
+.error-message {
+    display: block;
+    color: var(--danger-color);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.error-message:empty {
+    display: none;
+}
+
+.form-group input.input-error {
+    border-color: var(--danger-color);
+}
+
+.form-group input.input-error:focus {
+    outline-color: var(--danger-color);
+}
+
+.form-note.success-message {
+    color: var(--success-color);
+}
+
+.form-note.failure-message {
+    color: var(--danger-color);
+}
+/* Registration Validation */
+
+.form-group select.input-error,
+.form-group textarea.input-error {
+    border-color: var(--danger-color);
+}
+
+.form-group select.input-error:focus,
+.form-group textarea.input-error:focus {
+    outline-color: var(--danger-color);
+}
+
+input[type="checkbox"].input-error {
+    outline: 2px solid var(--danger-color);
+    outline-offset: 3px;
+}

@@ -1,0 +1,107 @@
+// CampusConnect - Sample Job Data
+
+const jobs = [
+
+    {
+        id: 101,
+        title: "Java Developer",
+        company: "Example Technologies",
+        type: "FULL_TIME",
+        location: "Bengaluru",
+        salary: "₹6-8 LPA",
+        vacancies: 5,
+
+        description: "Develop and maintain software applications.",
+
+        skills: [
+            "Java",
+            "OOP",
+            "MySQL",
+            "Spring Boot",
+            "Problem Solving"
+        ],
+
+        branches: ["CSE", "ECE", "IT"],
+        minCgpa: 7.0,
+        graduationYears: [2027],
+        maxBacklogs: 0,
+        deadline: "2026-12-20"
+    },
+
+    {
+        id: 102,
+        title: "Embedded Systems Engineer",
+        company: "Example Electronics",
+        type: "FULL_TIME",
+        location: "Hyderabad",
+        salary: "₹5-7 LPA",
+        vacancies: 3,
+
+        description: "Design and develop embedded systems.",
+
+        skills: [
+            "C",
+            "Embedded Systems",
+            "Microcontrollers",
+            "Digital Electronics"
+        ],
+
+        branches: ["ECE", "EE"],
+        minCgpa: 7.5,
+        graduationYears: [2027],
+        maxBacklogs: 0,
+        deadline: "2026-12-25"
+    },
+
+    {
+        id: 103,
+        title: "Software Developer Intern",
+        company: "Example Solutions",
+        type: "INTERNSHIP",
+        location: "Kolkata",
+        salary: "₹20,000/month",
+        vacancies: 4,
+
+        description: "Work on web development projects.",
+
+        skills: [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "SQL",
+            "Git"
+        ],
+
+        branches: ["CSE", "ECE", "IT", "EE", "ME", "CE"],
+        minCgpa: 6.5,
+        graduationYears: [2027, 2028],
+        maxBacklogs: 1,
+        deadline: "2026-12-30"
+    },
+
+    {
+        id: 104,
+        title: "Backend Developer",
+        company: "Example Innovations",
+        type: "FULL_TIME",
+        location: "Pune",
+        salary: "₹5-9 LPA",
+        vacancies: 6,
+
+        description: "Develop REST APIs and backend services.",
+
+        skills: [
+            "JavaScript",
+            "Node.js",
+            "Express.js",
+            "MySQL"
+        ],
+
+        branches: ["CSE", "ECE", "IT"],
+        minCgpa: 7.0,
+        graduationYears: [2027],
+        maxBacklogs: 0,
+        deadline: "2026-12-31"
+    }
+
+];

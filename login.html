@@ -59,8 +59,7 @@
             </div>
 
 
-            <form id="login-form" method="post">
-
+     <form id="login-form" method="post" novalidate>
 
                 <!-- ROLE SELECTION -->
 
@@ -110,35 +109,61 @@
 
                 <!-- EMAIL -->
 
-                <div class="form-group">
+             <div class="form-group">
 
-                    <label for="email">Email Address</label>
+    <label for="email">Email Address</label>
 
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           placeholder="Enter your email"
-                           autocomplete="username"
-                           required>
+    <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+        aria-describedby="emailError"
+        required
+    >
 
-                </div>
+    <small class="error-message"
+           id="emailError"
+           aria-live="polite">
+    </small>
 
+</div>
 
                 <!-- PASSWORD -->
+<div class="form-group">
 
-                <div class="form-group">
+    <label for="password">Password</label>
 
-                    <label for="password">Password</label>
+    <div class="password-container">
 
-                    <input type="password"
-                           id="password"
-                           name="password"
-                           placeholder="Enter your password"
-                           autocomplete="current-password"
-                           required>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            aria-describedby="passwordError"
+            required
+        >
 
-                </div>
+        <button
+            type="button"
+            id="togglePassword"
+            class="toggle-password"
+            aria-controls="password"
+        >
+            Show
+        </button>
 
+    </div>
+
+    <small class="error-message"
+           id="passwordError"
+           aria-live="polite">
+    </small>
+
+</div>
 
                 <!-- REMEMBER ME -->
 
@@ -158,20 +183,16 @@
 
                 <!-- LOGIN BUTTON -->
 
-                <button type="submit"
-                        class="btn btn-primary w-full"
-                        disabled>
+             <button type="submit"
+        class="btn btn-primary w-full">
+    Login
+</button>
 
-                    Login
-
-                </button>
-
-
-                <p class="form-note">
-
-                    Login will be enabled after backend integration.
-
-                </p>
+<p id="loginMessage"
+   class="form-note"
+   aria-live="polite">
+    Login authentication will be enabled after backend integration.
+</p>
 
             </form>
 
@@ -217,6 +238,11 @@
         <p>&copy; 2026 CampusConnect</p>
 
     </footer>
+    <script src="js/main.js"></script>
+<script src="js/login.js"></script>
+
+</body>
+</html>
 
 </body>
 
