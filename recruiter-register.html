@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CampusConnect | Recruiter Registration</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/forms.css">
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+
+        <h1>CampusConnect</h1>
+
+        <p>
+            Campus Placement and Recruitment Management System
+        </p>
+
+    </header>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="jobs.html">Jobs</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="auth-page">
+
+        <section class="form-container registration-container">
+
+            <div class="form-heading">
+
+                <h2>Recruiter Registration</h2>
+
+                <p>
+                    Connect with talented students and
+                    discover your next hire.
+                </p>
+
+            </div>
+
+
+            <form id="recruiter-registration-form" method="post">
+
+
+                <!-- PERSONAL INFORMATION -->
+
+                <fieldset>
+
+                    <legend>Personal Information</legend>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="fullName">Full Name</label>
+
+                            <input type="text"
+                                   id="fullName"
+                                   name="fullName"
+                                   placeholder="Enter full name"
+                                   autocomplete="name"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="email">Work Email</label>
+
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   placeholder="Enter work email"
+                                   autocomplete="email"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="phone">Phone Number</label>
+
+                            <input type="tel"
+                                   id="phone"
+                                   name="phone"
+                                   placeholder="Enter 10-digit number"
+                                   pattern="[0-9]{10}"
+                                   autocomplete="tel"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="designation">Designation</label>
+
+                            <input type="text"
+                                   id="designation"
+                                   name="designation"
+                                   placeholder="Example: HR Manager"
+                                   autocomplete="organization-title"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- COMPANY INFORMATION -->
+
+                <fieldset>
+
+                    <legend>Company Information</legend>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="companyName">Company Name</label>
+
+                            <input type="text"
+                                   id="companyName"
+                                   name="companyName"
+                                   placeholder="Enter company name"
+                                   autocomplete="organization"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="industry">Industry</label>
+
+                            <select id="industry"
+                                    name="industry"
+                                    required>
+
+                                <option value="">Select Industry</option>
+
+                                <option value="IT">
+                                    Information Technology
+                                </option>
+
+                                <option value="ELECTRONICS">
+                                    Electronics
+                                </option>
+
+                                <option value="MANUFACTURING">
+                                    Manufacturing
+                                </option>
+
+                                <option value="FINANCE">
+                                    Finance
+                                </option>
+
+                                <option value="TELECOM">
+                                    Telecommunications
+                                </option>
+
+                                <option value="CONSULTING">
+                                    Consulting
+                                </option>
+
+                                <option value="HEALTHCARE">
+                                    Healthcare
+                                </option>
+
+                                <option value="OTHER">
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="companyWebsite">
+                                Company Website
+                            </label>
+
+                            <input type="url"
+                                   id="companyWebsite"
+                                   name="companyWebsite"
+                                   placeholder="https://example.com"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="companyLocation">
+                                Company Location
+                            </label>
+
+                            <input type="text"
+                                   id="companyLocation"
+                                   name="companyLocation"
+                                   placeholder="Example: Bengaluru"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group full-width">
+
+                            <label for="companySize">
+                                Company Size (Optional)
+                            </label>
+
+                            <select id="companySize"
+                                    name="companySize">
+
+                                <option value="">Select Company Size</option>
+
+                                <option value="1-50">
+                                    1-50 Employees
+                                </option>
+
+                                <option value="51-200">
+                                    51-200 Employees
+                                </option>
+
+                                <option value="201-500">
+                                    201-500 Employees
+                                </option>
+
+                                <option value="501-1000">
+                                    501-1000 Employees
+                                </option>
+
+                                <option value="1000+">
+                                    More than 1000 Employees
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group full-width">
+
+                            <label for="companyDescription">
+                                Company Description
+                            </label>
+
+                            <textarea id="companyDescription"
+                                      name="companyDescription"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Tell us about your company..."
+                                      required></textarea>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- ACCOUNT INFORMATION -->
+
+                <fieldset>
+
+                    <legend>Account Information</legend>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="password">Password</label>
+
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   placeholder="Minimum 8 characters"
+                                   required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="confirmPassword">
+                                Confirm Password
+                            </label>
+
+                            <input type="password"
+                                   id="confirmPassword"
+                                   name="confirmPassword"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   placeholder="Confirm your password"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- APPROVAL INFORMATION -->
+
+                <div class="info-box">
+
+                    <strong>Account Verification</strong>
+
+                    <p>
+                        Recruiter accounts require administrator
+                        approval before publishing job opportunities.
+                    </p>
+
+                </div>
+
+
+                <!-- TERMS AND CONDITIONS -->
+
+                <div class="form-group">
+
+                    <label class="checkbox-label">
+
+                        <input type="checkbox"
+                               name="terms"
+                               required>
+
+                        I agree to the terms and conditions (Demo).
+
+                    </label>
+
+                </div>
+
+
+                <!-- FORM ACTIONS -->
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled>
+
+                        Create Recruiter Account
+
+                    </button>
+
+
+                    <button type="reset"
+                            class="btn btn-outline">
+
+                        Reset
+
+                    </button>
+
+                </div>
+
+
+                <p class="form-note">
+
+                    Registration will be enabled after backend integration.
+
+                </p>
+
+            </form>
+
+
+            <!-- ACCOUNT LINKS -->
+
+            <div class="form-links">
+
+                <p>
+
+                    Already registered?
+
+                    <a href="login.html">Login here</a>
+
+                </p>
+
+
+                <p>
+
+                    Are you a student?
+
+                    <a href="register.html">
+                        Student Registration
+                    </a>
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>Connecting students with career opportunities.</p>
+
+        <p>&copy; 2026 CampusConnect</p>
+
+    </footer>
+
+</body>
+
+</html>

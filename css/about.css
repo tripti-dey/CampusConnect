@@ -1,0 +1,208 @@
+
+/* =====================================
+   CAMPUSCONNECT
+   About Page Stylesheet
+   ===================================== */
+
+
+/* 1. INTRODUCTION */
+
+.about-intro {
+    background-color: var(--surface-color);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+
+    padding: 50px 25px;
+    text-align: center;
+}
+
+.about-intro h2 {
+    font-size: 36px;
+}
+
+.about-intro p {
+    max-width: 750px;
+    margin: 0 auto 15px;
+}
+
+.about-intro p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* 2. SECTION HEADINGS */
+
+.section-title {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+
+/* 3. MISSION AND VISION */
+
+.mission-vision {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+.mission-vision .card {
+    margin-bottom: 0;
+}
+
+.mission-vision h3 {
+    color: var(--accent-color);
+}
+
+
+/* 4. PROCESS LIST */
+
+.process-list {
+    padding-left: 0;
+    list-style-position: inside;
+}
+
+.process-list li {
+    background-color: var(--surface-color);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+
+    padding: 15px 20px;
+    margin-bottom: 10px;
+}
+
+.process-list li::marker {
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+
+/* 5. BENEFITS GRID */
+
+.benefits-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+.benefits-grid .card {
+    display: flex;
+    flex-direction: column;
+
+    margin-bottom: 0;
+}
+
+.benefits-grid h3 {
+    color: var(--accent-color);
+}
+
+.benefits-grid li {
+    color: var(--secondary-text);
+    font-size: 14px;
+}
+
+.benefits-grid .btn {
+    margin-top: auto;
+}
+
+
+/* 6. RESPONSIVE TABLE */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+
+    border-radius: var(--border-radius);
+}
+
+.table-container table {
+    min-width: 550px;
+}
+
+.table-container caption {
+    color: var(--secondary-text);
+
+    font-size: 14px;
+    padding: 12px;
+}
+
+
+/* 7. PROJECT INFORMATION */
+
+.project-info {
+    border-left: 4px solid var(--primary-color);
+}
+
+.project-info p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* 8. GET STARTED SECTION */
+
+.get-started {
+    background-color: var(--surface-color);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 15px;
+}
+
+
+/* 9. TABLET RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .about-intro h2 {
+        font-size: 28px;
+    }
+
+    .benefits-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* 10. MOBILE RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .mission-vision,
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-intro {
+        padding: 30px 20px;
+    }
+
+    .about-intro h2 {
+        font-size: 26px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .action-buttons .btn {
+        width: 100%;
+    }
+
+}
