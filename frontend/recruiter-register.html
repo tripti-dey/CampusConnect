@@ -12,7 +12,7 @@
     <title>CampusConnect | Recruiter Registration</title>
 
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/form.css">
 
 </head>
 
@@ -62,7 +62,9 @@
             </div>
 
 
-            <form id="recruiter-registration-form" method="post">
+            <form id="recruiter-registration-form" 
+            method="post" 
+            novalidate>
 
 
                 <!-- PERSONAL INFORMATION -->
@@ -368,30 +370,29 @@
 
                 <div class="form-actions">
 
-                    <button type="submit"
-                            class="btn btn-primary"
-                            disabled>
+    <button type="submit"
+            class="btn btn-primary">
 
-                        Create Recruiter Account
+        Create Recruiter Account
 
-                    </button>
+    </button>
 
+    <button type="reset"
+            class="btn btn-outline">
 
-                    <button type="reset"
-                            class="btn btn-outline">
+        Reset
 
-                        Reset
+    </button>
 
-                    </button>
+</div>
 
-                </div>
+<p id="recruiterMessage"
+   class="form-note"
+   aria-live="polite">
 
+    Account creation will be enabled after backend integration.
 
-                <p class="form-note">
-
-                    Registration will be enabled after backend integration.
-
-                </p>
+</p>
 
             </form>
 
@@ -435,7 +436,8 @@
         <p>&copy; 2026 CampusConnect</p>
 
     </footer>
+<script src="js/main.js"></script>
+<script src="js/recruiter-register.js"></script>
 
 </body>
-
 </html>
