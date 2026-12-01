@@ -12,9 +12,9 @@
     <title>CampusConnect | My Applications</title>
 
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/form.css">
     <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/applications.css">
+    <link rel="stylesheet" href="css/application.css">
 
 </head>
 
@@ -74,627 +74,173 @@
 
         <!-- APPLICATION STATISTICS -->
 
-        <section class="stats-grid application-stats"
-                 aria-label="Application statistics">
+        <section class="stats-grid application-stats">
 
-            <article class="stat-card">
-                <h3>Total Applications</h3>
-                <p class="stat-number">5</p>
-            </article>
+    <div class="stat-card">
+        <h3>Total Applications</h3>
+        <p class="stat-number" id="totalCount">0</p>
+    </div>
 
-            <article class="stat-card">
-                <h3>Pending</h3>
-                <p class="stat-number text-warning">3</p>
-            </article>
+    <div class="stat-card">
+        <h3>Pending</h3>
+        <p class="stat-number text-warning" id="pendingCount">0</p>
+    </div>
 
-            <article class="stat-card">
-                <h3>Shortlisted</h3>
-                <p class="stat-number text-success">2</p>
-            </article>
+    <div class="stat-card">
+        <h3>Shortlisted</h3>
+        <p class="stat-number text-success" id="shortlistedCount">0</p>
+    </div>
 
-            <article class="stat-card">
-                <h3>Interview</h3>
-                <p class="stat-number">0</p>
-            </article>
+    <div class="stat-card">
+        <h3>Interview</h3>
+        <p class="stat-number" id="interviewCount">0</p>
+    </div>
 
-            <article class="stat-card">
-                <h3>Selected</h3>
-                <p class="stat-number text-success">0</p>
-            </article>
+    <div class="stat-card">
+        <h3>Selected</h3>
+        <p class="stat-number text-success" id="selectedCount">0</p>
+    </div>
 
-            <article class="stat-card">
-                <h3>Rejected</h3>
-                <p class="stat-number text-danger">0</p>
-            </article>
+    <div class="stat-card">
+        <h3>Rejected</h3>
+        <p class="stat-number" id="rejectedCount">0</p>
+    </div>
 
-        </section>
-
+</section>
 
         <!-- APPLICATION FILTERS -->
 
         <section class="card" id="application-filters">
 
-            <h2>Filter Applications</h2>
+    <h2>Filter Applications</h2>
 
-            <form id="application-filter-form">
+    <form id="application-filter-form">
 
-                <div class="form-grid">
+        <div class="form-grid">
 
-                    <div class="form-group full-width">
+            <div class="form-group full-width">
 
-                        <label for="search">
-                            Search Applications
-                        </label>
+                <label for="search">
+                    Search Applications
+                </label>
 
-                        <input type="search"
-                               id="search"
-                               name="search"
-                               placeholder="Search by company or job title">
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="status">Application Status</label>
-
-                        <select id="status" name="status">
-
-                            <option value="">All Statuses</option>
-                            <option value="PENDING">Pending</option>
-                            <option value="SHORTLISTED">Shortlisted</option>
-                            <option value="INTERVIEW">Interview</option>
-                            <option value="SELECTED">Selected</option>
-                            <option value="REJECTED">Rejected</option>
-                            <option value="WITHDRAWN">Withdrawn</option>
-
-                        </select>
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="sortBy">Sort By</label>
-
-                        <select id="sortBy" name="sortBy">
-
-                            <option value="NEWEST">Newest First</option>
-                            <option value="OLDEST">Oldest First</option>
-                            <option value="COMPANY">Company Name</option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <div class="form-actions filter-actions">
-
-                    <button type="submit" disabled>
-                        Apply Filters
-                    </button>
-
-                    <button type="reset"
-                            class="btn btn-outline">
-                        Reset
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
-
-        <!-- APPLICATION HISTORY -->
-
-        <section class="card" id="application-history">
-
-            <h2>Application History</h2>
-
-            <div class="table-container">
-
-                <table>
-
-                    <caption>All Submitted Applications</caption>
-
-                    <thead>
-
-                        <tr>
-                            <th scope="col">Application ID</th>
-                            <th scope="col">Company</th>
-                            <th scope="col">Job Role</th>
-                            <th scope="col">Applied Date</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Details</th>
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        <tr>
-
-                            <td>APP008</td>
-                            <td>Example Technologies</td>
-                            <td>Backend Developer</td>
-                            <td>28 Nov 2026</td>
-
-                            <td>
-                                <span class="status status-warning">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>
-                                <a href="#application-008"
-                                   class="btn btn-outline">View</a>
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP007</td>
-                            <td>Example Analytics</td>
-                            <td>Data Analyst</td>
-                            <td>28 Nov 2026</td>
-
-                            <td>
-                                <span class="status status-warning">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>
-                                <a href="#application-007"
-                                   class="btn btn-outline">View</a>
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP003</td>
-                            <td>Example Solutions</td>
-                            <td>Software Developer Intern</td>
-                            <td>27 Nov 2026</td>
-
-                            <td>
-                                <span class="status status-warning">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>
-                                <a href="#application-003"
-                                   class="btn btn-outline">View</a>
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP002</td>
-                            <td>Example Electronics</td>
-                            <td>Embedded Systems Engineer</td>
-                            <td>26 Nov 2026</td>
-
-                            <td>
-                                <span class="status status-success">
-                                    Shortlisted
-                                </span>
-                            </td>
-
-                            <td>
-                                <a href="#application-002"
-                                   class="btn btn-outline">View</a>
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP001</td>
-                            <td>Example Technologies</td>
-                            <td>Java Developer</td>
-                            <td>25 Nov 2026</td>
-
-                            <td>
-                                <span class="status status-success">
-                                    Shortlisted
-                                </span>
-                            </td>
-
-                            <td>
-                                <a href="#application-001"
-                                   class="btn btn-outline">View</a>
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
+                <input type="search"
+                       id="search"
+                       placeholder="Search company or job title">
 
             </div>
 
-        </section>
+            <div class="form-group">
+
+                <label for="status">
+                    Application Status
+                </label>
+
+                <select id="status">
+
+                    <option value="">All Statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="SHORTLISTED">Shortlisted</option>
+                    <option value="INTERVIEW">Interview</option>
+                    <option value="SELECTED">Selected</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="WITHDRAWN">Withdrawn</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="sortBy">Sort By</label>
+
+                <select id="sortBy">
+
+                    <option value="NEWEST">Newest First</option>
+                    <option value="OLDEST">Oldest First</option>
+                    <option value="COMPANY">Company Name</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Apply Filters
+            </button>
+
+            <button type="reset" class="btn btn-outline">
+                Reset Filters
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+        <!-- APPLICATION HISTORY -->
+
+       <section class="card" id="application-history">
+
+    <div class="section-heading">
+
+        <h2>Application History</h2>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <caption>All Submitted Applications</caption>
+
+            <thead>
+
+                <tr>
+                    <th>Application ID</th>
+                    <th>Company</th>
+                    <th>Job Role</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="applicationTableBody">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
 
         <!-- APPLICATION DETAILS -->
 
-        <section id="application-details">
+       <section class="card" id="application-details">
 
-            <h2>Application Details</h2>
+    <div class="section-heading">
 
+        <h2>Application Details</h2>
 
-            <!-- APPLICATION 001 -->
+    </div>
 
-            <article class="application-card"
-                     id="application-001">
+    <div id="applicationDetailsContainer">
 
-                <div class="application-header">
+        <p class="demo-note">
+            Click View on any application to see its details.
+        </p>
 
-                    <div>
-                        <h3>Java Developer</h3>
-                        <p>Example Technologies</p>
-                    </div>
+    </div>
 
-                    <span class="status status-success">
-                        Shortlisted
-                    </span>
-
-                </div>
-
-
-                <div class="profile-grid">
-
-                    <div class="profile-item">
-                        <span>Application ID</span>
-                        <strong>APP001</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Applied Date</span>
-                        <strong>25 Nov 2026</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Location</span>
-                        <strong>Bengaluru</strong>
-                    </div>
-
-                </div>
-
-
-                <h4>Recruitment Progress</h4>
-
-                <ol class="recruitment-progress">
-
-                    <li class="completed">Applied</li>
-
-                    <li class="completed"
-                        aria-current="step">Shortlisted</li>
-
-                    <li>Interview</li>
-
-                    <li>Selected</li>
-
-                </ol>
-
-
-                <details class="feedback">
-
-                    <summary>Recruiter Feedback</summary>
-
-                    <p>
-                        Your profile has been shortlisted
-                        for further review.
-                    </p>
-
-                </details>
-
-
-                <div class="application-actions">
-
-                    <a href="jobs.html#job-101"
-                       class="btn btn-outline">
-                        View Job Details
-                    </a>
-
-                </div>
-
-            </article>
-
-
-            <!-- APPLICATION 002 -->
-
-            <article class="application-card"
-                     id="application-002">
-
-                <div class="application-header">
-
-                    <div>
-                        <h3>Embedded Systems Engineer</h3>
-                        <p>Example Electronics</p>
-                    </div>
-
-                    <span class="status status-success">
-                        Shortlisted
-                    </span>
-
-                </div>
-
-
-                <div class="profile-grid">
-
-                    <div class="profile-item">
-                        <span>Application ID</span>
-                        <strong>APP002</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Applied Date</span>
-                        <strong>26 Nov 2026</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Location</span>
-                        <strong>Hyderabad</strong>
-                    </div>
-
-                </div>
-
-
-                <h4>Recruitment Progress</h4>
-
-                <ol class="recruitment-progress">
-
-                    <li class="completed">Applied</li>
-
-                    <li class="completed"
-                        aria-current="step">Shortlisted</li>
-
-                    <li>Interview</li>
-
-                    <li>Selected</li>
-
-                </ol>
-
-
-                <details class="feedback">
-
-                    <summary>Recruiter Feedback</summary>
-
-                    <p>
-                        Your academic profile meets
-                        the initial eligibility requirements.
-                    </p>
-
-                </details>
-
-
-                <div class="application-actions">
-
-                    <a href="jobs.html#job-102"
-                       class="btn btn-outline">
-                        View Job Details
-                    </a>
-
-                </div>
-
-            </article>
-
-
-            <!-- APPLICATION 003 -->
-
-            <article class="application-card"
-                     id="application-003">
-
-                <div class="application-header">
-
-                    <div>
-                        <h3>Software Developer Intern</h3>
-                        <p>Example Solutions</p>
-                    </div>
-
-                    <span class="status status-warning">
-                        Pending
-                    </span>
-
-                </div>
-
-
-                <div class="profile-grid">
-
-                    <div class="profile-item">
-                        <span>Application ID</span>
-                        <strong>APP003</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Applied Date</span>
-                        <strong>27 Nov 2026</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Location</span>
-                        <strong>Kolkata</strong>
-                    </div>
-
-                </div>
-
-
-                <h4>Recruitment Progress</h4>
-
-                <ol class="recruitment-progress">
-
-                    <li class="completed"
-                        aria-current="step">Applied</li>
-
-                    <li>Shortlisted</li>
-
-                    <li>Interview</li>
-
-                    <li>Selected</li>
-
-                </ol>
-
-
-                <details class="feedback">
-
-                    <summary>Recruiter Feedback</summary>
-
-                    <p>No feedback available yet.</p>
-
-                </details>
-
-
-                <div class="application-actions">
-
-                    <a href="jobs.html#job-103"
-                       class="btn btn-outline">
-                        View Job Details
-                    </a>
-
-                    <button type="button" disabled>
-                        Withdraw Application
-                    </button>
-
-                </div>
-
-            </article>
-
-
-            <!-- APPLICATION 007 -->
-
-            <article class="application-card"
-                     id="application-007">
-
-                <div class="application-header">
-
-                    <div>
-                        <h3>Data Analyst</h3>
-                        <p>Example Analytics</p>
-                    </div>
-
-                    <span class="status status-warning">
-                        Pending
-                    </span>
-
-                </div>
-
-                <div class="profile-grid">
-
-                    <div class="profile-item">
-                        <span>Application ID</span>
-                        <strong>APP007</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Applied Date</span>
-                        <strong>28 Nov 2026</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Location</span>
-                        <strong>Pune</strong>
-                    </div>
-
-                </div>
-
-                <h4>Recruitment Progress</h4>
-
-                <ol class="recruitment-progress">
-                    <li class="completed"
-                        aria-current="step">Applied</li>
-                    <li>Shortlisted</li>
-                    <li>Interview</li>
-                    <li>Selected</li>
-                </ol>
-
-                <details class="feedback">
-                    <summary>Recruiter Feedback</summary>
-                    <p>No feedback available yet.</p>
-                </details>
-
-                <div class="application-actions">
-
-                    <button type="button" disabled>
-                        Withdraw Application
-                    </button>
-
-                </div>
-
-            </article>
-
-
-            <!-- APPLICATION 008 -->
-
-            <article class="application-card"
-                     id="application-008">
-
-                <div class="application-header">
-
-                    <div>
-                        <h3>Backend Developer</h3>
-                        <p>Example Technologies</p>
-                    </div>
-
-                    <span class="status status-warning">
-                        Pending
-                    </span>
-
-                </div>
-
-                <div class="profile-grid">
-
-                    <div class="profile-item">
-                        <span>Application ID</span>
-                        <strong>APP008</strong>
-                    </div>
-
-                    <div class="profile-item">
-                        <span>Applied Date</span>
-                        <strong>28 Nov 2026</strong>
-                    </div>
-
-                </div>
-
-                <h4>Recruitment Progress</h4>
-
-                <ol class="recruitment-progress">
-                    <li class="completed"
-                        aria-current="step">Applied</li>
-                    <li>Shortlisted</li>
-                    <li>Interview</li>
-                    <li>Selected</li>
-                </ol>
-
-                <details class="feedback">
-                    <summary>Recruiter Feedback</summary>
-                    <p>No feedback available yet.</p>
-                </details>
-
-                <div class="application-actions">
-
-                    <button type="button" disabled>
-                        Withdraw Application
-                    </button>
-
-                </div>
-
-            </article>
-
-        </section>
+</section>
 
 
         <!-- UPCOMING INTERVIEWS -->
@@ -827,7 +373,14 @@
         <p>&copy; 2026 CampusConnect</p>
 
     </footer>
+    <script src="js/main.js"></script>
+<script src="js/jobs-data.js"></script>
+<script src="js/student-data.js"></script>
+<script src="js/eligibility.js"></script>
+<script src="js/application-data.js"></script>
+<script src="js/applications.js"></script>
 
 </body>
-
 </html>
+
+

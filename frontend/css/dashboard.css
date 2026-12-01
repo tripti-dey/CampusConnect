@@ -816,3 +816,25 @@ nav button:disabled {
     }
 
 }
+/* Job Posting Form Validation */
+
+.job-field-error {
+    display: block;
+    color: #ef4444;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+#job-form .job-input-error {
+    border-color: #ef4444;
+}
+
+#jobFormMessage {
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.branch-options .job-field-error {
+    grid-column: 1 / -1;
+}
