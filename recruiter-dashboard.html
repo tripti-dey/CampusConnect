@@ -12,7 +12,7 @@
     <title>CampusConnect | Recruiter Dashboard</title>
 
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/form.css">
     <link rel="stylesheet" href="css/dashboard.css">
 
 </head>
@@ -57,7 +57,7 @@
 
         <section class="dashboard-welcome">
 
-            <h2>Welcome, Priya Sharma!</h2>
+           <h2>Welcome, <span id="recruiterWelcomeName"></span>!</h2>
 
             <p>
                 Manage your recruitment activities
@@ -73,157 +73,131 @@
 
         <!-- RECRUITMENT STATISTICS -->
 
-        <section class="stats-grid recruiter-stats"
-                 aria-label="Recruitment statistics">
+        <section class="stats-grid recruiter-stats">
 
-            <article class="stat-card">
+    <article class="stat-card">
 
-                <h3>Total Jobs</h3>
+        <h3>Total Jobs</h3>
 
-                <p class="stat-number">5</p>
+        <p id="recruiterTotalJobs">0</p>
 
-            </article>
-
-
-            <article class="stat-card">
-
-                <h3>Active Jobs</h3>
-
-                <p class="stat-number text-success">3</p>
-
-            </article>
+    </article>
 
 
-            <article class="stat-card">
+    <article class="stat-card">
 
-                <h3>Total Applications</h3>
+        <h3>Active Jobs</h3>
 
-                <p class="stat-number">48</p>
+        <p id="recruiterActiveJobs">0</p>
 
-            </article>
-
-
-            <article class="stat-card">
-
-                <h3>Shortlisted</h3>
-
-                <p class="stat-number">12</p>
-
-            </article>
+    </article>
 
 
-            <article class="stat-card">
+    <article class="stat-card">
 
-                <h3>Selected</h3>
+        <h3>Total Applications</h3>
 
-                <p class="stat-number text-success">4</p>
+        <p id="recruiterTotalApplications">0</p>
 
-            </article>
+    </article>
 
-        </section>
 
+    <article class="stat-card">
+
+        <h3>Shortlisted</h3>
+
+        <p id="recruiterShortlisted">0</p>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <h3>Selected</h3>
+
+        <p id="recruiterSelected">0</p>
+
+    </article>
+
+</section>
 
         <!-- COMPANY PROFILE -->
 
         <section class="card" id="company-profile">
 
-            <div class="section-heading">
+    <h2>Company Profile</h2>
 
-                <h2>Company Profile</h2>
+    <div class="profile-header">
 
-                <button type="button"
-                        class="btn btn-outline"
-                        disabled>
+        <div class="profile-avatar"
+             id="companyAvatar">
+        </div>
 
-                    Edit Profile
+        <div>
 
-                </button>
+            <h3 id="companyProfileName"></h3>
 
-            </div>
+            <p id="companyProfileIndustry"></p>
 
+            <span class="status"
+                  id="recruiterAccountStatus">
+            </span>
 
-            <div class="profile-header">
+        </div>
 
-                <div class="profile-avatar"
-                     aria-hidden="true">
+    </div>
 
-                    ET
+    <div class="profile-grid">
 
-                </div>
+        <div class="profile-item">
+            <span>Recruiter Name</span>
+            <strong id="recruiterName"></strong>
+        </div>
 
-                <div>
+        <div class="profile-item">
+            <span>Designation</span>
+            <strong id="recruiterDesignation"></strong>
+        </div>
 
-                    <h3>Example Technologies</h3>
+        <div class="profile-item">
+            <span>Email</span>
+            <strong id="recruiterEmail"></strong>
+        </div>
 
-                    <p>Information Technology | Bengaluru</p>
+        <div class="profile-item">
+            <span>Phone</span>
+            <strong id="recruiterPhone"></strong>
+        </div>
 
-                    <span class="status status-success">
-                        Approved
-                    </span>
+        <div class="profile-item">
+            <span>Company Location</span>
+            <strong id="companyLocation"></strong>
+        </div>
 
-                </div>
+        <div class="profile-item">
+            <span>Company Size</span>
+            <strong id="companySize"></strong>
+        </div>
 
-            </div>
+        <div class="profile-item">
+            <span>Industry</span>
+            <strong id="companyIndustry"></strong>
+        </div>
 
+        <div class="profile-item">
+            <span>Website</span>
+            <strong id="companyWebsite"></strong>
+        </div>
 
-            <div class="profile-grid">
+    </div>
 
-                <div class="profile-item">
+    <br>
 
-                    <span>Recruiter Name</span>
+    <h3>Company Description</h3>
 
-                    <strong>Priya Sharma</strong>
+    <p id="companyDescription"></p>
 
-                </div>
-
-
-                <div class="profile-item">
-
-                    <span>Designation</span>
-
-                    <strong>HR Manager</strong>
-
-                </div>
-
-
-                <div class="profile-item">
-
-                    <span>Work Email</span>
-
-                    <strong>recruiter@example.com</strong>
-
-                </div>
-
-
-                <div class="profile-item">
-
-                    <span>Industry</span>
-
-                    <strong>Information Technology</strong>
-
-                </div>
-
-
-                <div class="profile-item">
-
-                    <span>Company Location</span>
-
-                    <strong>Bengaluru</strong>
-
-                </div>
-
-
-                <div class="profile-item">
-
-                    <span>Company Size</span>
-
-                    <strong>201-500 Employees</strong>
-
-                </div>
-
-            </div>
-
-        </section>
+</section>
 
 
         <!-- POST A NEW JOB -->
@@ -238,7 +212,7 @@
             </p>
 
 
-            <form id="job-form" method="post">
+            <form id="job-form" method="post" novalidate>
 
 
                 <!-- JOB INFORMATION -->
@@ -566,35 +540,33 @@
 
                 <!-- FORM ACTIONS -->
 
-                <div class="form-actions">
+               <!-- FORM ACTIONS -->
 
-                    <button type="submit"
-                            class="btn btn-primary"
-                            disabled>
+<div class="form-actions">
 
-                        Publish Job
+    <button type="submit"
+            class="btn btn-primary">
 
-                    </button>
+        Publish Job
+
+    </button>
+
+    <button type="reset"
+            class="btn btn-outline">
+
+        Clear Form
+
+    </button>
+
+</div>
+
+<p id="jobFormMessage"
+   aria-live="polite"></p>
+
+</form>
 
 
-                    <button type="reset"
-                            class="btn btn-outline">
-
-                        Clear Form
-
-                    </button>
-
-                </div>
-
-
-                <p class="form-note">
-
-                    Job publishing will be enabled
-                    after backend integration.
-
-                </p>
-
-            </form>
+            
 
         </section>
 
@@ -1047,6 +1019,15 @@
 
     </footer>
 
-</body>
+<script src="js/main.js"></script>
 
+<script src="js/jobs-data.js"></script>
+
+<script src="js/recruiter-data.js"></script>
+
+<script src="js/application-data.js"></script>
+
+<script src="js/recruiter-dashboard.js"></script>
+
+</body>
 </html>

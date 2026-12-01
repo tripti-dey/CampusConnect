@@ -54,7 +54,7 @@
 
         <section class="dashboard-welcome">
 
-            <h2>Welcome, Rahul Sharma!</h2>
+            <h2 id="welcomeName">Welcome, Student!</h2>
 
             <p>
                 Manage your placement activities
@@ -70,45 +70,29 @@
 
         <!-- STATISTICS -->
 
-        <section class="stats-grid"
-                 aria-label="Student statistics">
+       <section class="stats-grid">
 
-            <article class="stat-card">
+    <div class="stat-card">
+        <h3>Eligible Jobs</h3>
+        <p class="stat-number" id="eligibleJobsCount">0</p>
+    </div>
 
-                <h3>Eligible Jobs</h3>
+    <div class="stat-card">
+        <h3>Total Applications</h3>
+        <p class="stat-number" id="totalApplicationsCount">0</p>
+    </div>
 
-                <p class="stat-number">12</p>
+    <div class="stat-card">
+        <h3>Saved Jobs</h3>
+        <p class="stat-number text-success" id="savedJobsCount">0</p>
+    </div>
 
-            </article>
+    <div class="stat-card">
+        <h3>Pending Applications</h3>
+        <p class="stat-number text-warning" id="pendingApplicationsCount">0</p>
+    </div>
 
-
-            <article class="stat-card">
-
-                <h3>Total Applications</h3>
-
-                <p class="stat-number">5</p>
-
-            </article>
-
-
-            <article class="stat-card">
-
-                <h3>Shortlisted</h3>
-
-                <p class="stat-number text-success">2</p>
-
-            </article>
-
-
-            <article class="stat-card">
-
-                <h3>Pending</h3>
-
-                <p class="stat-number text-warning">3</p>
-
-            </article>
-
-        </section>
+</section>
 
 
         <!-- STUDENT PROFILE -->
@@ -132,173 +116,117 @@
 
             <div class="profile-header">
 
-                <div class="profile-avatar"
-                     aria-hidden="true">
+    <div class="profile-avatar"
+         id="profileAvatar"
+         aria-hidden="true">
+        RS
+    </div>
 
-                    RS
+    <div>
 
-                </div>
+        <h3 id="profileName">Student Name</h3>
 
+        <p id="profileSummary">Student Information</p>
 
-                <div>
+    </div>
 
-                    <h3>Rahul Sharma</h3>
-
-                    <p>B.Tech | ECE | Batch 2027</p>
-
-                </div>
-
-            </div>
-
+</div>
 
             <!-- PERSONAL INFORMATION -->
 
             <fieldset>
 
-                <legend>Personal Information</legend>
+    <legend>Personal Information</legend>
 
-                <div class="profile-grid">
+    <div class="profile-grid">
 
-                    <div class="profile-item">
+        <div class="profile-item">
+            <span>Full Name</span>
+            <strong id="profileFullName"></strong>
+        </div>
 
-                        <span>Full Name</span>
+        <div class="profile-item">
+            <span>Email</span>
+            <strong id="profileEmail"></strong>
+        </div>
 
-                        <strong>Rahul Sharma</strong>
+        <div class="profile-item">
+            <span>Phone</span>
+            <strong id="profilePhone"></strong>
+        </div>
 
-                    </div>
+    </div>
 
-
-                    <div class="profile-item">
-
-                        <span>Email Address</span>
-
-                        <strong>rahul@example.com</strong>
-
-                    </div>
-
-
-                    <div class="profile-item">
-
-                        <span>Phone Number</span>
-
-                        <strong>Not Provided</strong>
-
-                    </div>
-
-                </div>
-
-            </fieldset>
+</fieldset>
 
 
             <!-- ACADEMIC INFORMATION -->
 
-            <fieldset>
+           <fieldset>
 
-                <legend>Academic Information</legend>
+    <legend>Academic Information</legend>
 
-                <div class="profile-grid">
+    <div class="profile-grid">
 
-                    <div class="profile-item">
+        <div class="profile-item">
+            <span>Roll Number</span>
+            <strong id="profileRollNumber"></strong>
+        </div>
 
-                        <span>Roll Number</span>
+        <div class="profile-item">
+            <span>College</span>
+            <strong id="profileCollege"></strong>
+        </div>
 
-                        <strong>ECE001</strong>
+        <div class="profile-item">
+            <span>Branch</span>
+            <strong id="profileBranch"></strong>
+        </div>
 
-                    </div>
+        <div class="profile-item">
+            <span>CGPA</span>
+            <strong id="profileCgpa"></strong>
+        </div>
 
+        <div class="profile-item">
+            <span>Graduation Year</span>
+            <strong id="profileYear"></strong>
+        </div>
 
-                    <div class="profile-item">
+        <div class="profile-item">
+            <span>Backlogs</span>
+            <strong id="profileBacklogs"></strong>
+        </div>
 
-                        <span>College Name</span>
+    </div>
 
-                        <strong>Example Engineering College</strong>
-
-                    </div>
-
-
-                    <div class="profile-item">
-
-                        <span>Branch</span>
-
-                        <strong>Electronics and Communication</strong>
-
-                    </div>
-
-
-                    <div class="profile-item">
-
-                        <span>CGPA</span>
-
-                        <strong>8.25 / 10</strong>
-
-                    </div>
-
-
-                    <div class="profile-item">
-
-                        <span>Graduation Year</span>
-
-                        <strong>2027</strong>
-
-                    </div>
+</fieldset>
 
 
-                    <div class="profile-item">
+           <fieldset>
 
-                        <span>Active Backlogs</span>
+    <legend>Technical Information</legend>
 
-                        <strong>0</strong>
+    <h4>Technical Skills</h4>
 
-                    </div>
+    <div class="skills-list" id="profileSkills">
+    </div>
 
-                </div>
+    <div class="profile-grid">
 
-            </fieldset>
+        <div class="profile-item">
+            <span>GitHub</span>
+            <strong id="profileGithub"></strong>
+        </div>
 
+        <div class="profile-item">
+            <span>LinkedIn</span>
+            <strong id="profileLinkedin"></strong>
+        </div>
 
-            <!-- TECHNICAL INFORMATION -->
+    </div>
 
-            <fieldset>
-
-                <legend>Technical Information</legend>
-
-                <h4>Technical Skills</h4>
-
-                <div class="skills-list">
-
-                    <span class="skill-tag">Java</span>
-
-                    <span class="skill-tag">MySQL</span>
-
-                    <span class="skill-tag">HTML</span>
-
-                    <span class="skill-tag">CSS</span>
-
-                </div>
-
-
-                <div class="profile-grid">
-
-                    <div class="profile-item">
-
-                        <span>GitHub Profile</span>
-
-                        <strong>Not Added</strong>
-
-                    </div>
-
-
-                    <div class="profile-item">
-
-                        <span>LinkedIn Profile</span>
-
-                        <strong>Not Added</strong>
-
-                    </div>
-
-                </div>
-
-            </fieldset>
+</fieldset>
 
 
             <!-- RESUME -->
@@ -341,186 +269,64 @@
 
         <!-- RECOMMENDED JOBS -->
 
-        <section id="recommended-jobs">
+        <section class="card" id="saved-jobs">
 
-            <div class="section-heading">
+    <div class="section-heading">
 
-                <h2>Recommended Jobs</h2>
+        <h2>Saved Jobs</h2>
 
-                <a href="jobs.html"
-                   class="btn btn-outline">
+        <a href="jobs.html" class="btn btn-outline">
+            Explore Jobs
+        </a>
 
-                    View All Jobs
+    </div>
 
-                </a>
+    <div class="dashboard-grid" id="savedJobsContainer">
 
-            </div>
+    </div>
 
-
-            <div class="dashboard-grid">
-
-
-                <article class="card recommendation-card">
-
-                    <h3>Java Developer</h3>
-
-                    <p>Example Technologies</p>
-
-                    <p>Bengaluru | Full-time</p>
-
-                    <p class="job-salary">₹6-8 LPA</p>
-
-                    <p>Minimum CGPA: 7.0</p>
-
-                    <a href="jobs.html#job-101"
-                       class="btn btn-outline">
-
-                        View Details
-
-                    </a>
-
-                </article>
-
-
-                <article class="card recommendation-card">
-
-                    <h3>Embedded Systems Engineer</h3>
-
-                    <p>Example Electronics</p>
-
-                    <p>Hyderabad | Full-time</p>
-
-                    <p class="job-salary">₹5-7 LPA</p>
-
-                    <p>Minimum CGPA: 7.5</p>
-
-                    <a href="jobs.html#job-102"
-                       class="btn btn-outline">
-
-                        View Details
-
-                    </a>
-
-                </article>
-
-            </div>
-
-        </section>
+</section>
 
 
         <!-- RECENT APPLICATIONS -->
 
         <section class="card" id="recent-applications">
 
-            <div class="section-heading">
+    <div class="section-heading">
 
-                <h2>Recent Applications</h2>
+        <h2>Recent Applications</h2>
 
-                <a href="applications.html"
-                   class="btn btn-outline">
+        <a href="applications.html" class="btn btn-outline">
+            View All
+        </a>
 
-                    View All
+    </div>
 
-                </a>
+    <div class="table-container">
 
-            </div>
+        <table>
 
+            <thead>
 
-            <div class="table-container">
+                <tr>
+                    <th>Application ID</th>
+                    <th>Company</th>
+                    <th>Job Role</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                </tr>
 
-                <table>
+            </thead>
 
-                    <thead>
+            <tbody id="recentApplicationsBody">
 
-                        <tr>
+            </tbody>
 
-                            <th scope="col">Application ID</th>
+        </table>
 
-                            <th scope="col">Company</th>
+    </div>
 
-                            <th scope="col">Job Role</th>
-
-                            <th scope="col">Applied Date</th>
-
-                            <th scope="col">Status</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        <tr>
-
-                            <td>APP001</td>
-
-                            <td>Example Technologies</td>
-
-                            <td>Java Developer</td>
-
-                            <td>25 Nov 2026</td>
-
-                            <td>
-
-                                <span class="status status-success">
-                                    Shortlisted
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP002</td>
-
-                            <td>Example Electronics</td>
-
-                            <td>Embedded Systems Engineer</td>
-
-                            <td>26 Nov 2026</td>
-
-                            <td>
-
-                                <span class="status status-success">
-                                    Shortlisted
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP003</td>
-
-                            <td>Example Solutions</td>
-
-                            <td>Software Developer Intern</td>
-
-                            <td>27 Nov 2026</td>
-
-                            <td>
-
-                                <span class="status status-warning">
-                                    Pending
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
+</section>
 
         <!-- NOTIFICATIONS -->
 
@@ -617,6 +423,12 @@
         <p>&copy; 2026 CampusConnect</p>
 
     </footer>
+    <script src="js/main.js"></script>
+<script src="js/jobs-data.js"></script>
+<script src="js/student-data.js"></script>
+<script src="js/eligibility.js"></script>
+<script src="js/application-data.js"></script>
+<script src="js/student-dashboard.js"></script>
 
 </body>
 

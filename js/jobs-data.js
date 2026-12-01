@@ -4,6 +4,8 @@ const jobs = [
 
     {
         id: 101,
+         recruiterId: 1,
+         status: "ACTIVE",
         title: "Java Developer",
         company: "Example Technologies",
         type: "FULL_TIME",
@@ -30,6 +32,8 @@ const jobs = [
 
     {
         id: 102,
+         recruiterId: 3,
+         status: "ACTIVE",
         title: "Embedded Systems Engineer",
         company: "Example Electronics",
         type: "FULL_TIME",
@@ -55,6 +59,8 @@ const jobs = [
 
     {
         id: 103,
+         recruiterId: 4,
+         status: "ACTIVE",
         title: "Software Developer Intern",
         company: "Example Solutions",
         type: "INTERNSHIP",
@@ -81,6 +87,8 @@ const jobs = [
 
     {
         id: 104,
+         recruiterId: 2,
+         status: "ACTIVE",
         title: "Backend Developer",
         company: "Example Innovations",
         type: "FULL_TIME",
