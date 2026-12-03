@@ -33,10 +33,10 @@ function updateDashboardStats() {
 
     const eligibleJobs = jobs.filter(function (job) {
 
-        return checkEligibility(
-            currentStudent,
-            job
-        ).isEligible;
+      return isJobOpen(job) && checkEligibility(
+    currentStudent,
+    job
+).isEligible;
 
     });
 
@@ -92,6 +92,8 @@ function updateDashboardStats() {
 // 4. Initialize dashboard
 
 updateDashboardStats();
+
+
 // 5. Display Student Profile
 
 function displayStudentProfile() {
@@ -127,7 +129,6 @@ function displayStudentProfile() {
 
     document.getElementById("profileFullName").textContent =
         currentStudent.fullName;
-
 
     document.getElementById("profileEmail").textContent =
         currentStudent.email;
@@ -191,6 +192,8 @@ function displayStudentProfile() {
 // 6. Initialize student profile
 
 displayStudentProfile();
+
+
 // 7. Display Saved Jobs
 
 function displaySavedJobs() {
@@ -222,7 +225,7 @@ function displaySavedJobs() {
     }
 
 
-    // Generate saved job cards
+    // Generate saved job cards safely
 
     studentSavedJobs.forEach(function (job) {
 
@@ -230,24 +233,24 @@ function displaySavedJobs() {
 
             <article class="card recommendation-card">
 
-                <h3>${job.title}</h3>
+                <h3>${escapeHtml(job.title)}</h3>
 
-                <p>${job.company}</p>
+                <p>${escapeHtml(job.company)}</p>
 
                 <p>
-                    ${job.location} |
-                    ${job.type.replaceAll("_", " ")}
+                    ${escapeHtml(job.location)} |
+                    ${escapeHtml(job.type.replaceAll("_", " "))}
                 </p>
 
                 <p class="job-salary">
-                    ${job.salary}
+                    ${escapeHtml(job.salary)}
                 </p>
 
                 <p>
-                    Minimum CGPA: ${job.minCgpa}
+                    Minimum CGPA: ${escapeHtml(job.minCgpa)}
                 </p>
 
-                <a href="jobs.html#job-${job.id}"
+                <a href="jobs.html#job-${escapeHtml(job.id)}"
                    class="btn btn-outline">
 
                     View Job
@@ -271,6 +274,8 @@ function displaySavedJobs() {
 // Initialize saved jobs
 
 displaySavedJobs();
+
+
 // 8. Display Recent Applications
 
 function displayRecentApplications() {

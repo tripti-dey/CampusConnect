@@ -838,3 +838,60 @@ nav button:disabled {
 .branch-options .job-field-error {
     grid-column: 1 / -1;
 }
+/* Application Status Dialog */
+
+#statusDialog {
+
+    width: 90%;
+    max-width: 450px;
+    margin: auto;
+    padding: 30px;
+
+    background: #18181b;
+    color: #fafafa;
+
+    border: 1px solid #3f3f46;
+    border-radius: 12px;
+
+}
+
+#statusDialog::backdrop {
+
+    background: rgba(0, 0, 0, 0.75);
+
+}
+
+#statusDialog h2 {
+
+    margin-bottom: 20px;
+
+}
+
+#statusDialog .form-group {
+
+    margin-bottom: 20px;
+
+}
+
+#statusApplicantName {
+
+    color: #c4b5fd;
+    margin-bottom: 20px;
+    font-weight: 600;
+
+}
+
+#currentApplicationStatus {
+
+    color: #f59e0b;
+    margin-top: 8px;
+
+}
+
+#applicantStatusMessage {
+
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 500;
+
+}

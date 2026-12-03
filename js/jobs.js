@@ -1,4 +1,3 @@
-
 // ======================================
 // CampusConnect - Job Listing System
 // ======================================
@@ -47,11 +46,14 @@ function toggleSaveJob(jobId) {
 }
 
 
+// 4. Eligibility checking
+// Shared function available in eligibility.js
 
 
 // 5. Display Jobs
 
 function displayJobs(jobList) {
+    jobList = jobList.filter(isJobOpen);
 
     jobContainer.innerHTML = "";
 
@@ -90,22 +92,23 @@ function displayJobs(jobList) {
 
         const jobCard = `
 
-            <article class="job-card" id="job-${job.id}">
+            <article class="job-card"
+                     id="job-${escapeHtml(job.id)}">
 
                 <div class="job-header">
 
                     <div>
 
-                        <h3>${job.title}</h3>
+                        <h3>${escapeHtml(job.title)}</h3>
 
                         <p class="company-name">
-                            ${job.company}
+                            ${escapeHtml(job.company)}
                         </p>
 
                     </div>
 
                     <span class="job-type">
-                        ${job.type.replaceAll("_", " ")}
+                        ${escapeHtml(job.type.replaceAll("_", " "))}
                     </span>
 
                 </div>
@@ -113,17 +116,19 @@ function displayJobs(jobList) {
 
                 <div class="job-meta">
 
-                    <span>${job.location}</span>
+                    <span>${escapeHtml(job.location)}</span>
 
-                    <span>${job.salary}</span>
+                    <span>${escapeHtml(job.salary)}</span>
 
-                    <span>${job.vacancies} Vacancies</span>
+                    <span>
+                        ${escapeHtml(job.vacancies)} Vacancies
+                    </span>
 
                 </div>
 
 
                 <p class="job-description">
-                    ${job.description}
+                    ${escapeHtml(job.description)}
                 </p>
 
 
@@ -135,7 +140,7 @@ function displayJobs(jobList) {
 
                         return `
                             <span class="skill-tag">
-                                ${skill}
+                                ${escapeHtml(skill)}
                             </span>
                         `;
 
@@ -155,7 +160,7 @@ function displayJobs(jobList) {
                             <span>Eligible Branches</span>
 
                             <strong>
-                                ${job.branches.join(", ")}
+                                ${escapeHtml(job.branches.join(", "))}
                             </strong>
 
                         </div>
@@ -165,7 +170,7 @@ function displayJobs(jobList) {
                             <span>Minimum CGPA</span>
 
                             <strong>
-                                ${job.minCgpa}
+                                ${escapeHtml(job.minCgpa)}
                             </strong>
 
                         </div>
@@ -175,7 +180,7 @@ function displayJobs(jobList) {
                             <span>Graduation Year</span>
 
                             <strong>
-                                ${job.graduationYears.join(", ")}
+                                ${escapeHtml(job.graduationYears.join(", "))}
                             </strong>
 
                         </div>
@@ -185,7 +190,7 @@ function displayJobs(jobList) {
                             <span>Maximum Backlogs</span>
 
                             <strong>
-                                ${job.maxBacklogs}
+                                ${escapeHtml(job.maxBacklogs)}
                             </strong>
 
                         </div>
@@ -251,8 +256,8 @@ function displayJobs(jobList) {
 
                         Application Deadline:
 
-                        <time datetime="${job.deadline}">
-                            ${job.deadline}
+                        <time datetime="${escapeHtml(job.deadline)}">
+                            ${escapeHtml(job.deadline)}
                         </time>
 
                     </p>
@@ -264,7 +269,7 @@ function displayJobs(jobList) {
                             type="button"
                             class="btn btn-primary apply-job-btn
                                 ${alreadyApplied ? "applied" : ""}"
-                            data-job-id="${job.id}"
+                            data-job-id="${escapeHtml(job.id)}"
                             ${!eligibility.isEligible || alreadyApplied
                                 ? "disabled"
                                 : ""}
@@ -277,7 +282,7 @@ function displayJobs(jobList) {
                             type="button"
                             class="btn btn-outline save-job-btn
                                 ${isSaved ? "saved" : ""}"
-                            data-job-id="${job.id}"
+                            data-job-id="${escapeHtml(job.id)}"
                         >
                             ${isSaved ? "Saved ✓" : "Save Job"}
                         </button>

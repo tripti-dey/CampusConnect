@@ -1,11 +1,11 @@
 // CampusConnect - Sample Job Data
 
-const jobs = [
+const defaultJobs = [
 
     {
         id: 101,
-         recruiterId: 1,
-         status: "ACTIVE",
+        recruiterId: 1,
+        status: "ACTIVE",
         title: "Java Developer",
         company: "Example Technologies",
         type: "FULL_TIME",
@@ -32,8 +32,8 @@ const jobs = [
 
     {
         id: 102,
-         recruiterId: 3,
-         status: "ACTIVE",
+        recruiterId: 3,
+        status: "ACTIVE",
         title: "Embedded Systems Engineer",
         company: "Example Electronics",
         type: "FULL_TIME",
@@ -59,8 +59,8 @@ const jobs = [
 
     {
         id: 103,
-         recruiterId: 4,
-         status: "ACTIVE",
+        recruiterId: 4,
+        status: "ACTIVE",
         title: "Software Developer Intern",
         company: "Example Solutions",
         type: "INTERNSHIP",
@@ -87,8 +87,8 @@ const jobs = [
 
     {
         id: 104,
-         recruiterId: 2,
-         status: "ACTIVE",
+        recruiterId: 2,
+        status: "ACTIVE",
         title: "Backend Developer",
         company: "Example Innovations",
         type: "FULL_TIME",
@@ -113,3 +113,90 @@ const jobs = [
     }
 
 ];
+
+
+// 1. Retrieve Jobs from Local Storage
+
+function loadJobs() {
+
+    const storedJobs = localStorage.getItem("campusConnectJobs");
+
+    if (storedJobs === null) {
+
+        return defaultJobs;
+
+    }
+
+    return JSON.parse(storedJobs);
+
+}
+
+
+// 2. Initialize Jobs
+
+let jobs = loadJobs();
+
+
+// 3. Save Jobs to Local Storage
+
+function saveJobs() {
+
+    localStorage.setItem(
+        "campusConnectJobs",
+        JSON.stringify(jobs)
+    );
+
+}
+
+
+// 4. Generate Unique Job ID
+
+function generateJobId() {
+
+    if (jobs.length === 0) {
+
+        return 101;
+
+    }
+
+    const jobIds = jobs.map(function (job) {
+
+        return job.id;
+
+    });
+
+    return Math.max(...jobIds) + 1;
+
+}
+
+
+// 5. Initialize Local Storage
+
+saveJobs();
+// Convert special HTML characters into safe text
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+}
+// Check whether a job is accepting applications
+
+function isJobOpen(job) {
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    const closingDate =
+        new Date(job.deadline + "T00:00:00");
+
+    return job.status === "ACTIVE" &&
+           closingDate >= today;
+
+}
