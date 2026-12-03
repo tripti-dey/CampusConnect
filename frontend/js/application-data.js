@@ -24,7 +24,25 @@ function hasApplied(studentId, jobId) {
 // Create a new application
 
 function createApplication(student, job) {
+   const latestJob = loadJobs().find(function (item) {
 
+    return item.id === job.id;
+
+});
+
+if (!latestJob || !isJobOpen(latestJob)) {
+
+    return {
+
+        success: false,
+
+        message: "This job is no longer accepting applications."
+
+    };
+
+}
+
+job = latestJob;
     // Check eligibility
 
     const eligibility = checkEligibility(student, job);
@@ -155,6 +173,124 @@ function withdrawApplication(studentId, applicationId) {
         success: true,
 
         message: "Application withdrawn successfully!",
+
+        application: application
+
+    };
+
+}
+// Allowed Application Status Transitions
+
+function getAllowedStatuses(status) {
+
+    const transitions = {
+
+        PENDING: ["SHORTLISTED", "REJECTED"],
+
+        SHORTLISTED: ["INTERVIEW", "REJECTED"],
+
+        INTERVIEW: ["SELECTED", "REJECTED"],
+
+        SELECTED: [],
+
+        REJECTED: [],
+
+        WITHDRAWN: []
+
+    };
+
+    return transitions[status] || [];
+
+}
+
+
+// Update Application Status
+
+function updateApplicationStatus(
+    applicationId,
+    recruiterId,
+    newStatus
+) {
+
+    applications =
+        JSON.parse(localStorage.getItem("applications")) || [];
+
+    const application = applications.find(function (item) {
+
+        return item.applicationId === applicationId;
+
+    });
+
+    if (!application) {
+
+        return {
+            success: false,
+            message: "Application not found."
+        };
+
+    }
+
+    const job = loadJobs().find(function (job) {
+
+        return job.id === application.jobId &&
+               job.recruiterId === recruiterId;
+
+    });
+
+    if (!job) {
+
+        return {
+            success: false,
+            message: "Unauthorized action."
+        };
+
+    }
+
+    const allowedStatuses =
+        getAllowedStatuses(application.status);
+
+    if (!allowedStatuses.includes(newStatus)) {
+
+        return {
+            success: false,
+            message: "Invalid status transition."
+        };
+
+    }
+
+    const previousApplication = { ...application };
+
+    application.status = newStatus;
+
+    application.updatedAt = new Date().toISOString();
+
+    try {
+
+        localStorage.setItem(
+            "applications",
+            JSON.stringify(applications)
+        );
+
+    } catch (error) {
+
+        Object.assign(application, previousApplication);
+
+        if (!("updatedAt" in previousApplication)) {
+            delete application.updatedAt;
+        }
+
+        return {
+            success: false,
+            message: "Unable to save application status."
+        };
+
+    }
+
+    return {
+
+        success: true,
+
+        message: "Application status updated successfully!",
 
         application: application
 

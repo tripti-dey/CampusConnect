@@ -608,108 +608,9 @@
                     </thead>
 
 
-                    <tbody>
+                    \<tbody id="manageJobsBody">
 
-                        <tr>
-
-                            <td>JOB101</td>
-                            <td>Java Developer</td>
-                            <td>5</td>
-                            <td>24</td>
-                            <td>20 Dec 2026</td>
-
-                            <td>
-                                <span class="status status-success">
-                                    Active
-                                </span>
-                            </td>
-
-                            <td>
-
-                                <div class="table-actions">
-
-                                    <button type="button" disabled>
-                                        Edit
-                                    </button>
-
-                                    <button type="button" disabled>
-                                        Close
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>JOB105</td>
-                            <td>Backend Developer</td>
-                            <td>3</td>
-                            <td>15</td>
-                            <td>25 Dec 2026</td>
-
-                            <td>
-                                <span class="status status-success">
-                                    Active
-                                </span>
-                            </td>
-
-                            <td>
-
-                                <div class="table-actions">
-
-                                    <button type="button" disabled>
-                                        Edit
-                                    </button>
-
-                                    <button type="button" disabled>
-                                        Close
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>JOB106</td>
-                            <td>Software Intern</td>
-                            <td>4</td>
-                            <td>9</td>
-                            <td>20 Nov 2026</td>
-
-                            <td>
-                                <span class="status status-danger">
-                                    Closed
-                                </span>
-                            </td>
-
-                            <td>
-
-                                <div class="table-actions">
-
-                                    <button type="button" disabled>
-                                        Edit
-                                    </button>
-
-                                    <button type="button" disabled>
-                                        Reopen
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
+</tbody>
                 </table>
 
             </div>
@@ -726,68 +627,62 @@
 
             <!-- APPLICANT FILTERS -->
 
-            <form id="applicant-filter-form"
-                  class="dashboard-filter">
+           <form id="applicant-filter-form" class="dashboard-filter">
 
-                <div class="form-grid">
+    <div class="form-group">
 
-                    <div class="form-group">
+        <label for="applicantSearch">Search Applicants</label>
 
-                        <label for="filterJob">
-                            Filter by Job
-                        </label>
+        <input
+            type="search"
+            id="applicantSearch"
+            placeholder="Search student name">
 
-                        <select id="filterJob" name="filterJob">
+    </div>
 
-                            <option value="">All Jobs</option>
-                            <option value="JOB101">Java Developer</option>
-                            <option value="JOB105">Backend Developer</option>
-                            <option value="JOB106">Software Intern</option>
+    <div class="form-group">
 
-                        </select>
+        <label for="filterJob">Job Role</label>
 
-                    </div>
+        <select id="filterJob">
 
+            <option value="">All Jobs</option>
 
-                    <div class="form-group">
+        </select>
 
-                        <label for="filterStatus">
-                            Application Status
-                        </label>
+    </div>
 
-                        <select id="filterStatus"
-                                name="filterStatus">
+    <div class="form-group">
 
-                            <option value="">All Statuses</option>
-                            <option value="PENDING">Pending</option>
-                            <option value="SHORTLISTED">Shortlisted</option>
-                            <option value="INTERVIEW">Interview</option>
-                            <option value="SELECTED">Selected</option>
-                            <option value="REJECTED">Rejected</option>
+        <label for="filterStatus">Application Status</label>
 
-                        </select>
+        <select id="filterStatus">
 
-                    </div>
+            <option value="">All Statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="SHORTLISTED">Shortlisted</option>
+            <option value="INTERVIEW">Interview</option>
+            <option value="SELECTED">Selected</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="WITHDRAWN">Withdrawn</option>
 
-                </div>
+        </select>
 
+    </div>
 
-                <div class="form-actions">
+    <div class="form-actions">
 
-                    <button type="submit" disabled>
-                        Apply Filters
-                    </button>
+        <button type="submit" class="btn btn-primary">
+            Apply Filters
+        </button>
 
-                    <button type="reset"
-                            class="btn btn-outline">
-                        Reset
-                    </button>
+        <button type="reset" class="btn btn-outline">
+            Reset Filters
+        </button>
 
-                </div>
+    </div>
 
-            </form>
-
-
+</form>
             <!-- APPLICANTS TABLE -->
 
             <div class="table-container">
@@ -810,117 +705,65 @@
                     </thead>
 
 
-                    <tbody>
+                    <tbody id="applicantsTableBody">
 
-                        <tr>
-
-                            <td>APP001</td>
-                            <td>Rahul Sharma</td>
-                            <td>ECE</td>
-                            <td>8.25</td>
-                            <td>Java Developer</td>
-
-                            <td>
-                                <span class="status status-success">
-                                    Shortlisted
-                                </span>
-                            </td>
-
-                            <td>
-                                <button type="button" disabled>
-                                    View
-                                </button>
-                            </td>
-
-                            <td>
-
-                                <div class="table-actions">
-
-                                    <button type="button" disabled>
-                                        Interview
-                                    </button>
-
-                                    <button type="button" disabled>
-                                        Reject
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP004</td>
-                            <td>Aman Verma</td>
-                            <td>CSE</td>
-                            <td>8.70</td>
-                            <td>Java Developer</td>
-
-                            <td>
-                                <span class="status status-warning">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>
-                                <button type="button" disabled>
-                                    View
-                                </button>
-                            </td>
-
-                            <td>
-
-                                <div class="table-actions">
-
-                                    <button type="button" disabled>
-                                        Shortlist
-                                    </button>
-
-                                    <button type="button" disabled>
-                                        Reject
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td>APP005</td>
-                            <td>Sneha Das</td>
-                            <td>IT</td>
-                            <td>9.10</td>
-                            <td>Software Intern</td>
-
-                            <td>
-                                <span class="status status-success">
-                                    Selected
-                                </span>
-                            </td>
-
-                            <td>
-                                <button type="button" disabled>
-                                    View
-                                </button>
-                            </td>
-
-                            <td>No Pending Action</td>
-
-                        </tr>
-
-                    </tbody>
+</tbody>
 
                 </table>
 
             </div>
 
         </section>
+
+        <p id="applicantStatusMessage" aria-live="polite"></p>
+
+<dialog id="statusDialog">
+
+    <form id="statusUpdateForm">
+
+        <h2>Update Application Status</h2>
+
+        <p id="statusApplicantName"></p>
+
+        <div class="form-group">
+
+            <label>Current Status</label>
+
+            <p id="currentApplicationStatus"></p>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="newApplicationStatus">
+                New Status
+            </label>
+
+            <select id="newApplicationStatus" required>
+            </select>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Update Status
+            </button>
+
+            <button
+                type="button"
+                id="cancelStatusUpdate"
+                class="btn btn-outline">
+
+                Cancel
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
 
 
         <!-- NOTIFICATIONS -->
