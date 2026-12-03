@@ -1,0 +1,151 @@
+﻿:root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #fafafa;
+    background: #09090b;
+
+    --background: #09090b;
+    --surface: #18181b;
+    --surface-hover: #202024;
+    --primary: #8b5cf6;
+    --primary-hover: #7c3aed;
+    --accent: #c4b5fd;
+    --text: #fafafa;
+    --secondary: #a1a1aa;
+    --border: #27272a;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: clamp(28px, 4vw, 38px);
+    margin-bottom: 16px;
+}
+
+h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+p {
+    color: var(--secondary);
+    margin-bottom: 12px;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    color: white;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    color: var(--text);
+    background: var(--background);
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #8b5cf620;
+}
+
+button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #71717a;
+}
+
+input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    color: #e4e4e7;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+img {
+    max-width: 100%;
+}
+
+::selection {
+    background: var(--primary);
+    color: white;
+}
+
+progress {
+    width: 100%;
+    height: 14px;
+    accent-color: var(--primary);
+    margin: 15px 0;
+}
