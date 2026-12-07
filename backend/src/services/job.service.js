@@ -1,58 +1,74 @@
-const jobs = [
-    {
-        id: 101,
-        title: "Java Developer",
-        company: "Example Technologies",
-        location: "Bengaluru",
-        salary: "6-8 LPA",
-        branches: ["CSE", "ECE", "IT"],
-        minCgpa: 7,
-        status: "ACTIVE"
-    },
-    {
-        id: 102,
-        title: "Embedded Systems Engineer",
-        company: "Example Electronics",
-        location: "Hyderabad",
-        salary: "5-7 LPA",
-        branches: ["ECE", "EE"],
-        minCgpa: 7.5,
-        status: "ACTIVE"
-    },
-    {
-        id: 103,
-        title: "Software Developer Intern",
-        company: "Example Software",
-        location: "Kolkata",
-        salary: "20000/month",
-        branches: ["CSE", "ECE", "IT", "EE", "ME", "CE"],
-        minCgpa: 6.5,
-        status: "ACTIVE"
-    }
-];
+﻿import prisma from "../config/database.js";
 
-export function getAllJobs(filters = {}) {
-
-    let result = [...jobs];
-
-    if (filters.branch) {
-        result = result.filter(job =>
-            job.branches.includes(filters.branch.toUpperCase())
-        );
-    }
-
-    if (filters.search) {
-        const search = filters.search.toLowerCase();
-
-        result = result.filter(job =>
-            job.title.toLowerCase().includes(search) ||
-            job.company.toLowerCase().includes(search)
-        );
-    }
-
-    return result;
+function formatJob(job) {
+    return {
+        ...job,
+        company: job.company.name,
+        minCgpa: Number(job.minCgpa),
+        deadline: job.deadline.toISOString().split("T")[0]
+    };
 }
 
-export function getJobById(id) {
-    return jobs.find(job => job.id === Number(id)) || null;
+export async function getAllJobs(filters = {}) {
+
+    const where = {};
+
+    if (filters.search) {
+        where.OR = [
+            {
+                title: {
+                    contains: filters.search
+                }
+            },
+            {
+                company: {
+                    name: {
+                        contains: filters.search
+                    }
+                }
+            }
+        ];
+    }
+
+    if (filters.branch) {
+        where.branches = {
+            array_contains: filters.branch.toUpperCase()
+        };
+    }
+
+    if (filters.type) {
+        where.type = filters.type;
+    }
+
+    if (filters.location) {
+        where.location = {
+            contains: filters.location
+        };
+    }
+
+    const jobs = await prisma.job.findMany({
+        where,
+        include: {
+            company: true
+        },
+        orderBy: {
+            id: "asc"
+        }
+    });
+
+    return jobs.map(formatJob);
+}
+
+export async function getJobById(id) {
+
+    const job = await prisma.job.findUnique({
+        where: {
+            id: Number(id)
+        },
+        include: {
+            company: true
+        }
+    });
+
+    return job ? formatJob(job) : null;
 }

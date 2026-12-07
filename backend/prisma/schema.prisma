@@ -1,0 +1,178 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  STUDENT
+  RECRUITER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum JobType {
+  FULL_TIME
+  INTERNSHIP
+  PART_TIME
+}
+
+enum JobStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum ApplicationStatus {
+  PENDING
+  SHORTLISTED
+  INTERVIEW
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+model User {
+  id            Int           @id @default(autoincrement())
+  fullName      String
+  email         String        @unique
+  passwordHash  String
+  role          Role
+  accountStatus AccountStatus @default(PENDING)
+  phone         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  student       Student?
+  recruiter     Recruiter?
+  announcements Announcement[]
+
+  @@index([role, accountStatus])
+}
+
+model Student {
+  id             Int     @id @default(autoincrement())
+  userId         Int     @unique
+  rollNumber     String  @unique
+  college        String
+  degree         String  @default("B.Tech")
+  branch         String
+  cgpa           Decimal @db.Decimal(4, 2)
+  graduationYear Int
+  backlogs       Int     @default(0)
+  skills         Json
+  github         String?
+  linkedin       String?
+  resumeUrl      String?
+
+  user         User          @relation(fields: [userId], references: [id])
+  applications Application[]
+  savedJobs    SavedJob[]
+
+  @@index([branch, graduationYear])
+}
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  industry    String?
+  location    String?
+  website     String?
+  size        String?
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  recruiters Recruiter[]
+  jobs       Job[]
+}
+
+model Recruiter {
+  id          Int     @id @default(autoincrement())
+  userId      Int     @unique
+  companyId   Int
+  designation String?
+
+  user    User    @relation(fields: [userId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+  jobs    Job[]
+}
+
+model Job {
+  id              Int       @id @default(autoincrement())
+  recruiterId     Int
+  companyId       Int
+  title           String
+  type            JobType
+  location        String
+  salary          String
+  vacancies       Int
+  description     String    @db.Text
+  skills          Json
+  branches        Json
+  minCgpa         Decimal   @db.Decimal(4, 2)
+  graduationYears Json
+  maxBacklogs     Int       @default(0)
+  deadline        DateTime  @db.Date
+  status          JobStatus @default(ACTIVE)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  recruiter    Recruiter     @relation(fields: [recruiterId], references: [id])
+  company      Company       @relation(fields: [companyId], references: [id])
+  applications Application[]
+  savedJobs    SavedJob[]
+
+  @@index([status, deadline])
+  @@index([recruiterId, status])
+}
+
+model Application {
+  id          Int               @id @default(autoincrement())
+  studentId   Int
+  jobId       Int
+  status      ApplicationStatus @default(PENDING)
+  appliedDate DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id])
+  job     Job     @relation(fields: [jobId], references: [id])
+
+  @@unique([studentId, jobId])
+  @@index([jobId, status])
+}
+
+model SavedJob {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  jobId     Int
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id])
+  job     Job     @relation(fields: [jobId], references: [id])
+
+  @@unique([studentId, jobId])
+}
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  authorId  Int
+  title     String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User @relation(fields: [authorId], references: [id])
+}

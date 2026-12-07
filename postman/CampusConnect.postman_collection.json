@@ -132,18 +132,10 @@
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(200);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(true);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct job count\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().data.length).to.eql(3);",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(4); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
@@ -164,15 +156,9 @@
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(200);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(true);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
@@ -193,18 +179,10 @@
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(200);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(true);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct job count\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().data.length).to.eql(3);",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(4); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
@@ -225,18 +203,34 @@
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(200);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(true);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct job count\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().data.length).to.eql(2);",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(2); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/jobs?branch=CSE",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Filter CSE Jobs",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(3); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
@@ -257,18 +251,10 @@
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(200);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(true);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct job count\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().data.length).to.eql(1);",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(1); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
@@ -279,25 +265,91 @@
                                   {
                                       "request":  {
                                                       "method":  "GET",
-                                                      "url":  "{{base_url}}/api/jobs/999",
+                                                      "url":  "{{base_url}}/api/jobs?type=INTERNSHIP",
                                                       "header":  [
 
                                                                  ]
                                                   },
-                                      "name":  "Job Not Found",
+                                      "name":  "Internship Jobs",
                                       "event":  [
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 404\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(404);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(false);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(1); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/jobs?type=FULL_TIME",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Full Time Jobs",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(3); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/jobs?location=Kolkata",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Kolkata Jobs",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                                                                                    "pm.test(\u0027Correct job count\u0027, function () { pm.expect(pm.response.json().data.length).to.eql(1); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/jobs?type=INVALID",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Invalid Job Type",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(400); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(false); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
@@ -318,15 +370,32 @@
                                                     {
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status code is 400\u0027, function () {",
-                                                                                    "    pm.response.to.have.status(400);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Correct success status\u0027, function () {",
-                                                                                    "    pm.expect(pm.response.json().success).to.eql(false);",
-                                                                                    "});",
-                                                                                    "pm.test(\u0027Response is JSON\u0027, function () {",
-                                                                                    "    pm.response.to.be.json;",
-                                                                                    "});"
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(400); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(false); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/jobs/999",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Job Not Found",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Correct status code\u0027, function () { pm.response.to.have.status(404); });",
+                                                                                    "pm.test(\u0027JSON response\u0027, function () { pm.response.to.be.json; });",
+                                                                                    "pm.test(\u0027Correct success flag\u0027, function () { pm.expect(pm.response.json().success).to.eql(false); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    },
