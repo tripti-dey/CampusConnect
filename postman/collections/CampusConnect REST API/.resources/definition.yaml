@@ -1,0 +1,4 @@
+$kind: collection
+description: Campus Placement and Recruitment Management System
+variables:
+  base_url: http://localhost:5000
