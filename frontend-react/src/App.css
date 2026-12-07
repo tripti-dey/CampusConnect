@@ -750,3 +750,85 @@ small.error {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* =========================================
+   FINAL RESPONSIVE IMPROVEMENTS
+========================================= */
+
+.main-container {
+    width: 100%;
+    min-width: 0;
+}
+
+.main-container > section + section {
+    margin-top: 32px;
+}
+
+.main-container > .primary-button {
+    margin-bottom: 28px;
+}
+
+.card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.form-actions {
+    flex-wrap: wrap;
+}
+
+.navigation {
+    flex-wrap: wrap;
+}
+
+.hero p {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 480px) {
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-card strong {
+        font-size: 24px;
+    }
+
+    .job-information {
+        grid-template-columns: 1fr;
+    }
+
+    .job-card-header {
+        flex-wrap: wrap;
+    }
+
+    .form-actions > a,
+    .form-actions > button {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .card,
+    .job-card {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
