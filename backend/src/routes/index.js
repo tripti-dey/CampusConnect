@@ -6,6 +6,7 @@ import authRoutes from "./auth.routes.js";
 import adminRoutes from "./admin.routes.js";
 import studentRoutes from "./student.routes.js";
 import savedJobRoutes from "./savedJob.routes.js";
+import recruiterRoutes from "./recruiter.routes.js";
 
 const router = Router();
 
@@ -15,5 +16,6 @@ router.use("/auth", authRoutes);
 router.use("/admin", adminRoutes);
 router.use("/students", studentRoutes);
 router.use("/saved-jobs", savedJobRoutes);
+router.use("/recruiters", recruiterRoutes);
 
 export default router;
