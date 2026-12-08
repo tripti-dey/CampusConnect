@@ -8,6 +8,7 @@ import studentRoutes from "./student.routes.js";
 import savedJobRoutes from "./savedJob.routes.js";
 import recruiterRoutes from "./recruiter.routes.js";
 import applicationRoutes from "./application.routes.js";
+import announcementRoutes from "./announcement.routes.js";
 
 const router = Router();
 
@@ -19,5 +20,6 @@ router.use("/students", studentRoutes);
 router.use("/saved-jobs", savedJobRoutes);
 router.use("/recruiters", recruiterRoutes);
 router.use("/applications", applicationRoutes);
+router.use("/announcements", announcementRoutes);
 
 export default router;
