@@ -1,3 +1,9 @@
+import { uploadStudentFile } from "../middleware/import.middleware.js";
+import {
+    importStudents,
+    downloadTemplate
+} from "../controllers/import.controller.js";
+
 import * as adminController from "../controllers/admin.controller.js";
 
 import {
@@ -70,6 +76,18 @@ router.post(
     authValidators.studentRegistrationRules,
     validationMiddleware.validateRequest,
     adminController.createStudent
+);
+
+
+router.get(
+    "/student-import/template",
+    downloadTemplate
+);
+
+router.post(
+    "/student-import",
+    uploadStudentFile,
+    importStudents
 );
 
 export default router;
