@@ -86,14 +86,15 @@ model Student {
 }
 
 model Company {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
-  industry    String?
-  location    String?
-  website     String?
-  size        String?
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
+  placementDrives PlacementDrive[]
+  id              Int              @id @default(autoincrement())
+  name            String           @unique
+  industry        String?
+  location        String?
+  website         String?
+  size            String?
+  description     String?          @db.Text
+  createdAt       DateTime         @default(now())
 
   recruiters Recruiter[]
   jobs       Job[]
@@ -111,24 +112,26 @@ model Recruiter {
 }
 
 model Job {
-  id              Int       @id @default(autoincrement())
-  recruiterId     Int
-  companyId       Int
-  title           String
-  type            JobType
-  location        String
-  salary          String
-  vacancies       Int
-  description     String    @db.Text
-  skills          Json
-  branches        Json
-  minCgpa         Decimal   @db.Decimal(4, 2)
-  graduationYears Json
-  maxBacklogs     Int       @default(0)
-  deadline        DateTime  @db.Date
-  status          JobStatus @default(ACTIVE)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  placementDriveId Int?
+  placementDrive   PlacementDrive? @relation(fields: [placementDriveId], references: [id], onDelete: SetNull)
+  id               Int             @id @default(autoincrement())
+  recruiterId      Int
+  companyId        Int
+  title            String
+  type             JobType
+  location         String
+  salary           String
+  vacancies        Int
+  description      String          @db.Text
+  skills           Json
+  branches         Json
+  minCgpa          Decimal         @db.Decimal(4, 2)
+  graduationYears  Json
+  maxBacklogs      Int             @default(0)
+  deadline         DateTime        @db.Date
+  status           JobStatus       @default(ACTIVE)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
   recruiter    Recruiter     @relation(fields: [recruiterId], references: [id])
   company      Company       @relation(fields: [companyId], references: [id])
@@ -175,4 +178,33 @@ model Announcement {
   updatedAt DateTime @updatedAt
 
   author User @relation(fields: [authorId], references: [id])
+}
+
+enum DriveStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+model PlacementDrive {
+  id                Int         @id @default(autoincrement())
+  companyId         Int
+  title             String
+  description       String      @db.Text
+  venue             String
+  registrationStart DateTime
+  registrationEnd   DateTime
+  driveDate         DateTime
+  instructions      String?     @db.Text
+  status            DriveStatus @default(UPCOMING)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id])
+  jobs    Job[]
+
+  @@index([companyId, status])
+  @@index([status, driveDate])
+  @@index([registrationEnd])
 }

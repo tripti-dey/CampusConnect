@@ -1,3 +1,4 @@
+import { getDriveRegistrationError } from "../utils/driveEligibility.js";
 import prisma from "../config/database.js";
 
 import {
@@ -58,6 +59,7 @@ export async function applyForJob(student, jobId) {
                 const job = await tx.job.findUnique({
                     where: { id: jobId },
                     include: {
+                        placementDrive: true,
                         recruiter: {
                             select: {
                                 user: {
@@ -72,6 +74,12 @@ export async function applyForJob(student, jobId) {
 
                 if (!job) {
                     fail("Job not found", 404);
+                }
+
+                const driveError = getDriveRegistrationError(job.placementDrive);
+
+                if (driveError) {
+                    fail(driveError, 400);
                 }
 
                 if (

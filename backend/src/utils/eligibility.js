@@ -1,3 +1,5 @@
+import { isDriveRegistrationOpen } from "./driveEligibility.js";
+
 export function checkEligibility(student, job) {
 
     const branchEligible =
@@ -48,19 +50,34 @@ export function checkEligibility(student, job) {
     };
 }
 
-export function isJobOpen(job) {
+export function isJobDeadlineValid(job, now = new Date()) {
 
     const today = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
-    }).format(new Date());
+    }).format(now);
 
     const deadline = new Date(job.deadline)
         .toISOString()
         .split("T")[0];
 
-    return job.status === "ACTIVE" &&
-        deadline >= today;
+    return deadline >= today;
+}
+
+export function isJobOpen(job, now = new Date()) {
+
+    if (
+        job.placementDriveId != null &&
+        !job.placementDrive
+    ) {
+        return false;
+    }
+
+    return (
+        job.status === "ACTIVE" &&
+        isJobDeadlineValid(job, now) &&
+        isDriveRegistrationOpen(job.placementDrive, now)
+    );
 }

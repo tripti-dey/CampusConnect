@@ -1,3 +1,4 @@
+import { canReopenDriveJob } from "../utils/driveEligibility.js";
 import prisma from "../config/database.js";
 
 import {
@@ -6,7 +7,7 @@ import {
     registerStudent
 } from "./auth.service.js";
 
-import { isJobOpen } from "../utils/eligibility.js";
+import { isJobOpen, isJobDeadlineValid } from "../utils/eligibility.js";
 
 function fail(message, statusCode) {
     const error = new Error(message);
@@ -292,6 +293,7 @@ export async function listJobs(filters = {}) {
         where,
         include: {
             company: true,
+            placementDrive: true,
             _count: {
                 select: {
                     applications: true
@@ -308,47 +310,68 @@ export async function listJobs(filters = {}) {
 
 export async function adminChangeJobStatus(jobId, status) {
 
-    const existing = await prisma.job.findUnique({
-        where: { id: jobId },
-        include: {
-            recruiter: {
-                select: {
-                    user: {
+    try {
+        return await prisma.$transaction(async tx => {
+
+            const existing = await tx.job.findUnique({
+                where: { id: jobId },
+                include: {
+                    placementDrive: true,
+                    recruiter: {
                         select: {
-                            accountStatus: true
+                            user: {
+                                select: {
+                                    accountStatus: true
+                                }
+                            }
                         }
                     }
                 }
+            });
+
+            if (!existing) {
+                fail("Job not found", 404);
             }
-        }
-    });
 
-    if (!existing) {
-        fail("Job not found", 404);
+            if (status === "ACTIVE") {
+
+                if (!isJobDeadlineValid(existing)) {
+                    fail("Expired jobs cannot be reopened", 400);
+                }
+
+                if (!canReopenDriveJob(existing.placementDrive)) {
+                    fail("Recruitment drive is no longer accepting jobs", 409);
+                }
+
+                if (existing.recruiter.user.accountStatus !== "APPROVED") {
+                    fail("Recruiter is not approved", 400);
+                }
+            }
+
+            const job = await tx.job.update({
+                where: { id: jobId },
+                data: { status },
+                include: {
+                    company: true,
+                    placementDrive: true
+                }
+            });
+
+            return formatJob(job);
+
+        }, {
+            isolationLevel: "Serializable"
+        });
+
+    } catch (error) {
+
+        if (error.code === "P2034") {
+            fail("Concurrent update detected. Please retry.", 409);
+        }
+
+        throw error;
     }
-
-    if (status === "ACTIVE") {
-
-        if (!isJobOpen({ ...existing, status: "ACTIVE" })) {
-            fail("Expired jobs cannot be reopened", 400);
-        }
-
-        if (existing.recruiter.user.accountStatus !== "APPROVED") {
-            fail("Recruiter is not approved", 400);
-        }
-    }
-
-    const job = await prisma.job.update({
-        where: { id: jobId },
-        data: { status },
-        include: {
-            company: true
-        }
-    });
-
-    return formatJob(job);
 }
-
 export async function listApplications(filters = {}) {
 
     const where = {};
@@ -377,7 +400,8 @@ export async function listApplications(filters = {}) {
             },
             job: {
                 include: {
-                    company: true
+                    company: true,
+                    placementDrive: true
                 }
             }
         },
@@ -427,6 +451,8 @@ export async function getAdminDashboard() {
             select: {
                 status: true,
                 deadline: true,
+                placementDriveId: true,
+                placementDrive: true,
                 recruiter: {
                     select: {
                         user: {

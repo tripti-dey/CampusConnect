@@ -1,3 +1,4 @@
+import driveRoutes from "./drive.routes.js";
 import { Router } from "express";
 
 import healthRoutes from "./health.routes.js";
@@ -21,5 +22,6 @@ router.use("/saved-jobs", savedJobRoutes);
 router.use("/recruiters", recruiterRoutes);
 router.use("/applications", applicationRoutes);
 router.use("/announcements", announcementRoutes);
+router.use("/drives", driveRoutes);
 
 export default router;

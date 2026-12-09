@@ -1,11 +1,14 @@
-﻿import prisma from "../config/database.js";
+import { isJobOpen } from "../utils/eligibility.js";
+import prisma from "../config/database.js";
 
 function formatJob(job) {
     return {
         ...job,
         company: job.company.name,
         minCgpa: Number(job.minCgpa),
-        deadline: job.deadline.toISOString().split("T")[0]
+        deadline: job.deadline.toISOString().split("T")[0],
+        isOpen: isJobOpen(job) &&
+            job.recruiter.user.accountStatus === "APPROVED"
     };
 }
 
@@ -49,7 +52,17 @@ export async function getAllJobs(filters = {}) {
     const jobs = await prisma.job.findMany({
         where,
         include: {
-            company: true
+            company: true,
+            placementDrive: true,
+            recruiter: {
+                select: {
+                    user: {
+                        select: {
+                            accountStatus: true
+                        }
+                    }
+                }
+            }
         },
         orderBy: {
             id: "asc"
@@ -66,7 +79,17 @@ export async function getJobById(id) {
             id: Number(id)
         },
         include: {
-            company: true
+            company: true,
+            placementDrive: true,
+            recruiter: {
+                select: {
+                    user: {
+                        select: {
+                            accountStatus: true
+                        }
+                    }
+                }
+            }
         }
     });
 

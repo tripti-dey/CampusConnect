@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../generated/prisma/client.ts";
 
@@ -10,6 +10,7 @@ const adapter = new PrismaMariaDb({
     user: decodeURIComponent(databaseUrl.username),
     password: decodeURIComponent(databaseUrl.password),
     database: decodeURIComponent(databaseUrl.pathname.slice(1)),
+    allowPublicKeyRetrieval: true,
     connectionLimit: 5
 });
 

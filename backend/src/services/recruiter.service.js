@@ -1,6 +1,7 @@
+import { canReopenDriveJob } from "../utils/driveEligibility.js";
 import prisma from "../config/database.js";
 
-import { isJobOpen } from "../utils/eligibility.js";
+import { isJobOpen, isJobDeadlineValid } from "../utils/eligibility.js";
 
 function fail(message, statusCode) {
     const error = new Error(message);
@@ -86,7 +87,10 @@ async function getOwnedJob(recruiter, jobId) {
 
     const job = await prisma.job.findUnique({
         where: { id: jobId },
-        include: { company: true }
+        include: {
+            company: true,
+            placementDrive: true
+        }
     });
 
     if (!job) {
@@ -111,7 +115,10 @@ export async function createJob(recruiter, data) {
             companyId: recruiter.companyId,
             status: "ACTIVE"
         },
-        include: { company: true }
+        include: {
+            company: true,
+            placementDrive: true
+        }
     });
 
     return formatJob(job);
@@ -125,6 +132,7 @@ export async function getRecruiterJobs(recruiter) {
         },
         include: {
             company: true,
+            placementDrive: true,
             _count: {
                 select: {
                     applications: true
@@ -148,7 +156,10 @@ export async function updateJob(recruiter, jobId, data) {
     const job = await prisma.job.update({
         where: { id: jobId },
         data: jobData,
-        include: { company: true }
+        include: {
+            company: true,
+            placementDrive: true
+        }
     });
 
     return formatJob(job);
@@ -159,31 +170,66 @@ export async function changeJobStatus(
     jobId,
     status
 ) {
+    try {
+        return await prisma.$transaction(async tx => {
 
-    const existing = await getOwnedJob(
-        recruiter,
-        jobId
-    );
+            const existing = await tx.job.findUnique({
+                where: { id: jobId },
+                include: {
+                    placementDrive: true,
+                    recruiter: {
+                        include: { user: true }
+                    }
+                }
+            });
 
-    if (
-        status === "ACTIVE" &&
-        !isJobOpen({
-            ...existing,
-            status: "ACTIVE"
-        })
-    ) {
-        fail("Expired jobs cannot be reopened", 400);
+            if (!existing) {
+                fail("Job not found", 404);
+            }
+
+            if (existing.recruiterId !== recruiter.recruiterId) {
+                fail("You do not own this job", 403);
+            }
+
+            if (status === "ACTIVE") {
+
+                if (!isJobDeadlineValid(existing)) {
+                    fail("Expired jobs cannot be reopened", 400);
+                }
+
+                if (!canReopenDriveJob(existing.placementDrive)) {
+                    fail("Recruitment drive is no longer accepting jobs", 409);
+                }
+
+                if (existing.recruiter.user.accountStatus !== "APPROVED") {
+                    fail("Recruiter is not approved", 403);
+                }
+            }
+
+            const job = await tx.job.update({
+                where: { id: jobId },
+                data: { status },
+                include: {
+                    company: true,
+                    placementDrive: true
+                }
+            });
+
+            return formatJob(job);
+
+        }, {
+            isolationLevel: "Serializable"
+        });
+
+    } catch (error) {
+
+        if (error.code === "P2034") {
+            fail("Concurrent update detected. Please retry.", 409);
+        }
+
+        throw error;
     }
-
-    const job = await prisma.job.update({
-        where: { id: jobId },
-        data: { status },
-        include: { company: true }
-    });
-
-    return formatJob(job);
 }
-
 export async function getJobApplicants(
     recruiter,
     jobId
@@ -241,7 +287,9 @@ export async function getRecruiterDashboard(recruiter) {
         select: {
             id: true,
             status: true,
-            deadline: true
+            deadline: true,
+            placementDriveId: true,
+            placementDrive: true
         }
     });
 
@@ -270,7 +318,7 @@ export async function getRecruiterDashboard(recruiter) {
         ).length,
         expiredJobs: jobs.filter(
             job => job.status === "ACTIVE" &&
-                !isJobOpen(job)
+                !isJobDeadlineValid(job)
         ).length,
         totalApplications: applications.length,
         pending: countStatus("PENDING"),

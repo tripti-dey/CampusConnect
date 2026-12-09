@@ -19,6 +19,7 @@ export async function saveJob(student, jobId) {
     const job = await prisma.job.findUnique({
         where: { id: jobId },
         include: {
+            placementDrive: true,
             recruiter: {
                 include: {
                     user: true
@@ -64,7 +65,17 @@ export async function getSavedJobs(student) {
         include: {
             job: {
                 include: {
-                    company: true
+                    company: true,
+                    placementDrive: true,
+                    recruiter: {
+                        select: {
+                            user: {
+                                select: {
+                                    accountStatus: true
+                                }
+                            }
+                        }
+                    }
                 }
             }
         },

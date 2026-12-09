@@ -24,7 +24,9 @@ export function formatStudentJob(job, student) {
         minCgpa: Number(job.minCgpa),
         deadline: job.deadline.toISOString().split("T")[0],
         eligibility: checkEligibility(student, job),
-        isOpen: isJobOpen(job)
+        isOpen: isJobOpen(job) &&
+            (!job.recruiter ||
+                job.recruiter.user.accountStatus === "APPROVED")
     };
 }
 
@@ -118,7 +120,8 @@ export async function getEligibleJobs(student) {
             }
         },
         include: {
-            company: true
+            company: true,
+            placementDrive: true
         },
         orderBy: {
             deadline: "asc"

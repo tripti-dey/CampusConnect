@@ -111,7 +111,8 @@ const companyInclude = {
     _count: {
         select: {
             recruiters: true,
-            jobs: true
+            jobs: true,
+            placementDrives: true
         }
     }
 };
@@ -518,9 +519,11 @@ export async function deleteCompany(id) {
 
     const company = await getCompany(id);
 
-    if (company._count.recruiters || company._count.jobs) {
+    if (company._count.recruiters ||
+        company._count.jobs ||
+        company._count.placementDrives) {
         fail(
-            "Company has linked recruiters or jobs and cannot be deleted",
+            "Company has linked recruiters, jobs or recruitment drives and cannot be deleted",
             409
         );
     }
@@ -604,6 +607,7 @@ export async function listJobs(query) {
             where,
             include: {
                 company: true,
+                placementDrive: true,
                 _count: {
                     select: { applications: true }
                 }
@@ -632,7 +636,8 @@ export async function getJob(id) {
         where: { id },
         include: {
             company: true,
-            _count: {
+            placementDrive: true,
+                _count: {
                 select: {
                     applications: true,
                     savedJobs: true
