@@ -1,4 +1,6 @@
-import { canReopenDriveJob } from "../utils/driveEligibility.js";
+import { calculateJobStatistics } from "../utils/jobStatistics.js";
+import { getEffectiveJobStatus } from "../utils/eligibility.js";
+import { getJobReopeningError } from "../utils/jobReopening.js";
 import prisma from "../config/database.js";
 
 import {
@@ -18,6 +20,7 @@ function fail(message, statusCode) {
 function formatJob(job) {
     return {
         ...job,
+        status: getEffectiveJobStatus(job),
         company: job.company.name,
         minCgpa: Number(job.minCgpa),
         deadline: job.deadline.toISOString().slice(0, 10),
@@ -333,18 +336,15 @@ export async function adminChangeJobStatus(jobId, status) {
                 fail("Job not found", 404);
             }
 
+            if (!["ACTIVE", "CLOSED"].includes(status)) {
+                fail("Invalid manual job status", 400);
+            }
+
             if (status === "ACTIVE") {
+                const problem = getJobReopeningError(existing);
 
-                if (!isJobDeadlineValid(existing)) {
-                    fail("Expired jobs cannot be reopened", 400);
-                }
-
-                if (!canReopenDriveJob(existing.placementDrive)) {
-                    fail("Recruitment drive is no longer accepting jobs", 409);
-                }
-
-                if (existing.recruiter.user.accountStatus !== "APPROVED") {
-                    fail("Recruiter is not approved", 400);
+                if (problem) {
+                    fail(problem.message, problem.statusCode === 403 ? 400 : problem.statusCode);
                 }
             }
 
@@ -503,16 +503,7 @@ export async function getAdminDashboard() {
         suspendedRecruiters: accountCount(recruiters, "SUSPENDED"),
 
         totalCompanies: companies,
-        totalJobs: jobs.length,
-
-        activeJobs: jobs.filter(job =>
-            isJobOpen(job) &&
-            job.recruiter.user.accountStatus === "APPROVED"
-        ).length,
-
-        closedJobs: jobs.filter(
-            job => job.status === "CLOSED"
-        ).length,
+        ...calculateJobStatistics(jobs),
 
         totalApplications: applications.length,
         pendingApplications: applicationCount("PENDING"),

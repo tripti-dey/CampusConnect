@@ -1,3 +1,4 @@
+import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import prisma from "../config/database.js";
 
 import {
@@ -20,6 +21,7 @@ export function formatStudentJob(job, student) {
 
     return {
         ...job,
+        status: getEffectiveJobStatus(job),
         company: job.company.name,
         minCgpa: Number(job.minCgpa),
         deadline: job.deadline.toISOString().split("T")[0],

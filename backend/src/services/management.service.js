@@ -1,3 +1,5 @@
+import { getExpirationCutoff } from "./jobExpiration.service.js";
+import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import prisma from "../config/database.js";
 
 import {
@@ -100,6 +102,7 @@ function positiveId(value) {
 function formatJob(job) {
     return {
         ...job,
+        status: getEffectiveJobStatus(job),
         company: job.company.name,
         minCgpa: Number(job.minCgpa),
         deadline: job.deadline.toISOString().slice(0, 10),
@@ -559,7 +562,7 @@ export async function listJobs(query) {
     const status = enumFilter(
         query,
         "status",
-        ["ACTIVE", "CLOSED"]
+        ["ACTIVE", "CLOSED", "EXPIRED"]
     );
 
     const type = enumFilter(
@@ -577,7 +580,30 @@ export async function listJobs(query) {
     const search = queryText(query, "search");
     const location = queryText(query, "location");
 
-    if (status) where.status = status;
+    const cutoff = getExpirationCutoff();
+
+    if (status === "ACTIVE") {
+        where.status = "ACTIVE";
+        where.deadline = { gte: cutoff };
+    }
+
+    if (status === "CLOSED") {
+        where.status = "CLOSED";
+    }
+
+    if (status === "EXPIRED") {
+        where.AND = [
+            {
+                OR: [
+                    { status: "EXPIRED" },
+                    {
+                        status: "ACTIVE",
+                        deadline: { lt: cutoff }
+                    }
+                ]
+            }
+        ];
+    }
     if (type) where.type = type;
 
     if (branch) {
@@ -684,6 +710,18 @@ export async function editJob(id, data) {
     }
 
     await prisma.$transaction(async tx => {
+
+        const existing = await tx.job.findUnique({
+            where: { id }
+        });
+
+        if (!existing) {
+            fail("Job not found", 404);
+        }
+
+        if (getEffectiveJobStatus(existing) === "EXPIRED") {
+            input.status = "EXPIRED";
+        }
 
         if (input.vacancies !== undefined) {
 

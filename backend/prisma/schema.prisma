@@ -34,6 +34,7 @@ enum JobType {
 enum JobStatus {
   ACTIVE
   CLOSED
+  EXPIRED
 }
 
 enum ApplicationStatus {

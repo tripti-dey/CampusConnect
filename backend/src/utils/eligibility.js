@@ -81,3 +81,18 @@ export function isJobOpen(job, now = new Date()) {
         isDriveRegistrationOpen(job.placementDrive, now)
     );
 }
+
+export function getEffectiveJobStatus(
+    job,
+    now = new Date()
+) {
+
+    if (
+        job.status === "ACTIVE" &&
+        !isJobDeadlineValid(job, now)
+    ) {
+        return "EXPIRED";
+    }
+
+    return job.status;
+}

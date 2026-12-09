@@ -1,3 +1,4 @@
+import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import { getDriveRegistrationError } from "../utils/driveEligibility.js";
 import prisma from "../config/database.js";
 
@@ -32,6 +33,7 @@ function formatApplication(application) {
         company: job.company.name,
         job: {
             ...job,
+            status: getEffectiveJobStatus(job),
             company: job.company.name,
             minCgpa: Number(job.minCgpa),
             deadline: job.deadline

@@ -1,4 +1,6 @@
-import { canReopenDriveJob } from "../utils/driveEligibility.js";
+import { calculateJobStatistics } from "../utils/jobStatistics.js";
+import { getEffectiveJobStatus } from "../utils/eligibility.js";
+import { getJobReopeningError } from "../utils/jobReopening.js";
 import prisma from "../config/database.js";
 
 import { isJobOpen, isJobDeadlineValid } from "../utils/eligibility.js";
@@ -27,6 +29,7 @@ const allowedFields = [
 function formatJob(job) {
     return {
         ...job,
+        status: getEffectiveJobStatus(job),
         company: job.company.name,
         minCgpa: Number(job.minCgpa),
         deadline: job.deadline.toISOString().slice(0, 10),
@@ -149,20 +152,67 @@ export async function getRecruiterJobs(recruiter) {
 
 export async function updateJob(recruiter, jobId, data) {
 
-    await getOwnedJob(recruiter, jobId);
-
     const jobData = prepareJobData(data);
 
-    const job = await prisma.job.update({
-        where: { id: jobId },
-        data: jobData,
-        include: {
-            company: true,
-            placementDrive: true
-        }
-    });
+    try {
+        return await prisma.$transaction(async tx => {
 
-    return formatJob(job);
+            const existing = await tx.job.findUnique({
+                where: { id: jobId }
+            });
+
+            if (!existing) {
+                fail("Job not found", 404);
+            }
+
+            if (existing.recruiterId !== recruiter.recruiterId) {
+                fail("You do not own this job", 403);
+            }
+
+            if (jobData.vacancies !== undefined) {
+
+                const selected = await tx.application.count({
+                    where: {
+                        jobId,
+                        status: "SELECTED"
+                    }
+                });
+
+                if (Number(jobData.vacancies) < selected) {
+                    fail(
+                        "Vacancies cannot be below selected candidate count",
+                        409
+                    );
+                }
+            }
+
+            if (getEffectiveJobStatus(existing) === "EXPIRED") {
+                jobData.status = "EXPIRED";
+            }
+
+            const job = await tx.job.update({
+                where: { id: jobId },
+                data: jobData,
+                include: {
+                    company: true,
+                    placementDrive: true
+                }
+            });
+
+            return formatJob(job);
+
+        }, {
+            isolationLevel: "Serializable"
+        });
+
+    } catch (error) {
+
+        if (error.code === "P2034") {
+            fail("Concurrent update detected. Please retry.", 409);
+        }
+
+        throw error;
+    }
 }
 
 export async function changeJobStatus(
@@ -191,18 +241,15 @@ export async function changeJobStatus(
                 fail("You do not own this job", 403);
             }
 
+            if (!["ACTIVE", "CLOSED"].includes(status)) {
+                fail("Invalid manual job status", 400);
+            }
+
             if (status === "ACTIVE") {
+                const problem = getJobReopeningError(existing);
 
-                if (!isJobDeadlineValid(existing)) {
-                    fail("Expired jobs cannot be reopened", 400);
-                }
-
-                if (!canReopenDriveJob(existing.placementDrive)) {
-                    fail("Recruitment drive is no longer accepting jobs", 409);
-                }
-
-                if (existing.recruiter.user.accountStatus !== "APPROVED") {
-                    fail("Recruiter is not approved", 403);
+                if (problem) {
+                    fail(problem.message, problem.statusCode);
                 }
             }
 
@@ -289,7 +336,16 @@ export async function getRecruiterDashboard(recruiter) {
             status: true,
             deadline: true,
             placementDriveId: true,
-            placementDrive: true
+            placementDrive: true,
+            recruiter: {
+                select: {
+                    user: {
+                        select: {
+                            accountStatus: true
+                        }
+                    }
+                }
+            }
         }
     });
 
@@ -311,15 +367,7 @@ export async function getRecruiterDashboard(recruiter) {
         ).length;
 
     return {
-        totalJobs: jobs.length,
-        activeJobs: jobs.filter(isJobOpen).length,
-        closedJobs: jobs.filter(
-            job => job.status === "CLOSED"
-        ).length,
-        expiredJobs: jobs.filter(
-            job => job.status === "ACTIVE" &&
-                !isJobDeadlineValid(job)
-        ).length,
+        ...calculateJobStatistics(jobs),
         totalApplications: applications.length,
         pending: countStatus("PENDING"),
         shortlisted: countStatus("SHORTLISTED"),
