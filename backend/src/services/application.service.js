@@ -1,3 +1,4 @@
+import { createNotification } from "./notification.service.js";
 import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import { getDriveRegistrationError } from "../utils/driveEligibility.js";
 import prisma from "../config/database.js";
@@ -409,6 +410,13 @@ export async function updateApplicationStatus(
                         409
                     );
                 }
+
+                await createNotification(
+                    application.student.userId,
+                    "Application Status Updated",
+                    `Your application for ${application.job.title} is now ${newStatus.toLowerCase()}.`,
+                    tx
+                );
 
                 return tx.application.findUnique({
                     where: {

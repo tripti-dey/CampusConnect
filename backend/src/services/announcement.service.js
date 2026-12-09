@@ -1,3 +1,4 @@
+import { createBulkNotifications } from "./notification.service.js";
 import prisma from "../config/database.js";
 
 function fail(message, statusCode) {
@@ -26,13 +27,35 @@ export async function getAnnouncements() {
 
 export async function createAnnouncement(authorId, data) {
 
-    return prisma.announcement.create({
-        data: {
-            authorId,
-            title: data.title,
-            message: data.message
-        },
-        include: includeAuthor
+    return prisma.$transaction(async tx => {
+
+        const announcement = await tx.announcement.create({
+            data: {
+                authorId,
+                title: data.title,
+                message: data.message
+            },
+            include: includeAuthor
+        });
+
+        const students = await tx.user.findMany({
+            where: {
+                role: "STUDENT",
+                accountStatus: "ACTIVE"
+            },
+            select: {
+                id: true
+            }
+        });
+
+        await createBulkNotifications(
+            students.map(student => student.id),
+            announcement.title,
+            announcement.message,
+            tx
+        );
+
+        return announcement;
     });
 }
 

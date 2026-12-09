@@ -1,3 +1,4 @@
+import notificationRoutes from "./notification.routes.js";
 import roundRoutes from "./round.routes.js";
 import driveRoutes from "./drive.routes.js";
 import { Router } from "express";
@@ -26,5 +27,7 @@ router.use("/announcements", announcementRoutes);
 router.use("/drives", driveRoutes);
 
 router.use("/rounds", roundRoutes);
+
+router.use("/notifications", notificationRoutes);
 
 export default router;
