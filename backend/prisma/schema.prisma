@@ -112,26 +112,27 @@ model Recruiter {
 }
 
 model Job {
-  placementDriveId Int?
-  placementDrive   PlacementDrive? @relation(fields: [placementDriveId], references: [id], onDelete: SetNull)
-  id               Int             @id @default(autoincrement())
-  recruiterId      Int
-  companyId        Int
-  title            String
-  type             JobType
-  location         String
-  salary           String
-  vacancies        Int
-  description      String          @db.Text
-  skills           Json
-  branches         Json
-  minCgpa          Decimal         @db.Decimal(4, 2)
-  graduationYears  Json
-  maxBacklogs      Int             @default(0)
-  deadline         DateTime        @db.Date
-  status           JobStatus       @default(ACTIVE)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  recruitmentRounds RecruitmentRound[]
+  placementDriveId  Int?
+  placementDrive    PlacementDrive?    @relation(fields: [placementDriveId], references: [id], onDelete: SetNull)
+  id                Int                @id @default(autoincrement())
+  recruiterId       Int
+  companyId         Int
+  title             String
+  type              JobType
+  location          String
+  salary            String
+  vacancies         Int
+  description       String             @db.Text
+  skills            Json
+  branches          Json
+  minCgpa           Decimal            @db.Decimal(4, 2)
+  graduationYears   Json
+  maxBacklogs       Int                @default(0)
+  deadline          DateTime           @db.Date
+  status            JobStatus          @default(ACTIVE)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   recruiter    Recruiter     @relation(fields: [recruiterId], references: [id])
   company      Company       @relation(fields: [companyId], references: [id])
@@ -143,12 +144,13 @@ model Job {
 }
 
 model Application {
-  id          Int               @id @default(autoincrement())
-  studentId   Int
-  jobId       Int
-  status      ApplicationStatus @default(PENDING)
-  appliedDate DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  roundResults RoundResult[]
+  id           Int               @id @default(autoincrement())
+  studentId    Int
+  jobId        Int
+  status       ApplicationStatus @default(PENDING)
+  appliedDate  DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   student Student @relation(fields: [studentId], references: [id])
   job     Job     @relation(fields: [jobId], references: [id])
@@ -207,4 +209,74 @@ model PlacementDrive {
   @@index([companyId, status])
   @@index([status, driveDate])
   @@index([registrationEnd])
+}
+
+enum RoundType {
+  SCREENING
+  APTITUDE
+  CODING
+  GROUP_DISCUSSION
+  TECHNICAL
+  HR
+  INTERVIEW
+  ASSESSMENT
+  OTHER
+}
+
+enum RoundStatus {
+  SCHEDULED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum RoundResultStatus {
+  PENDING
+  PASSED
+  FAILED
+  ABSENT
+}
+
+model RecruitmentRound {
+  id           Int         @id @default(autoincrement())
+  jobId        Int
+  name         String
+  type         RoundType
+  roundNumber  Int
+  description  String?     @db.Text
+  scheduledAt  DateTime?
+  endsAt       DateTime?
+  venue        String?
+  meetingLink  String?     @db.Text
+  instructions String?     @db.Text
+  status       RoundStatus @default(SCHEDULED)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  job     Job           @relation(fields: [jobId], references: [id])
+  results RoundResult[]
+
+  @@unique([jobId, roundNumber])
+  @@index([jobId, status])
+  @@index([scheduledAt])
+}
+
+model RoundResult {
+  id            Int               @id @default(autoincrement())
+  roundId       Int
+  applicationId Int
+  status        RoundResultStatus @default(PENDING)
+  score         Decimal?          @db.Decimal(10, 2)
+  maxScore      Decimal?          @db.Decimal(10, 2)
+  feedback      String?           @db.Text
+  evaluatedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  round       RecruitmentRound @relation(fields: [roundId], references: [id])
+  application Application      @relation(fields: [applicationId], references: [id])
+
+  @@unique([roundId, applicationId])
+  @@index([applicationId, status])
+  @@index([roundId, status])
 }

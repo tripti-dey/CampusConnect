@@ -1,3 +1,4 @@
+import roundRoutes from "./round.routes.js";
 import driveRoutes from "./drive.routes.js";
 import { Router } from "express";
 
@@ -23,5 +24,7 @@ router.use("/recruiters", recruiterRoutes);
 router.use("/applications", applicationRoutes);
 router.use("/announcements", announcementRoutes);
 router.use("/drives", driveRoutes);
+
+router.use("/rounds", roundRoutes);
 
 export default router;

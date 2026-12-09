@@ -241,63 +241,195 @@ export async function updateApplicationStatus(
     applicationId,
     newStatus
 ) {
+    try {
+        const updated = await prisma.$transaction(
+            async tx => {
+                const application =
+                    await tx.application.findUnique({
+                        where: {
+                            id: applicationId
+                        },
+                        include: {
+                            job: {
+                                include: {
+                                    placementDrive: true,
+                                    recruitmentRounds: {
+                                        orderBy: {
+                                            roundNumber: "asc"
+                                        },
+                                        include: {
+                                            results: {
+                                                where: {
+                                                    applicationId
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            student: {
+                                include: {
+                                    user: {
+                                        select: {
+                                            accountStatus: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
 
-    const application =
-        await prisma.application.findUnique({
-            where: {
-                id: applicationId
-            },
-            include: {
-                job: true
-            }
-        });
-
-    if (!application) {
-        fail("Application not found", 404);
-    }
-
-    if (
-        application.job.recruiterId !==
-        recruiter.recruiterId
-    ) {
-        fail("You do not own this job", 403);
-    }
-
-    const transitions =
-        allowedTransitions[application.status] || [];
-
-    if (!transitions.includes(newStatus)) {
-        fail(
-            `Cannot change status from ${application.status} to ${newStatus}`,
-            400
-        );
-    }
-
-    const result =
-        await prisma.application.updateMany({
-            where: {
-                id: applicationId,
-                status: application.status,
-                job: {
-                    recruiterId: recruiter.recruiterId
+                if (!application) {
+                    fail("Application not found", 404);
                 }
+
+                if (
+                    application.job.recruiterId !==
+                    recruiter.recruiterId
+                ) {
+                    fail("You do not own this job", 403);
+                }
+
+                const transitions =
+                    allowedTransitions[application.status] || [];
+
+                if (!transitions.includes(newStatus)) {
+                    fail(
+                        `Cannot change status from ${application.status} to ${newStatus}`,
+                        400
+                    );
+                }
+
+                if (
+                    newStatus !== "REJECTED" &&
+                    application.job.placementDrive?.status === "CANCELLED"
+                ) {
+                    fail(
+                        "Recruitment drive has been cancelled",
+                        409
+                    );
+                }
+
+                if (
+                    newStatus !== "REJECTED" &&
+                    application.student.user.accountStatus !== "ACTIVE"
+                ) {
+                    fail("Student account is inactive", 403);
+                }
+
+                const rounds =
+                    application.job.recruitmentRounds;
+
+                const mandatoryRounds = rounds.filter(
+                    round => round.status !== "CANCELLED"
+                );
+
+                if (
+                    newStatus === "INTERVIEW" &&
+                    mandatoryRounds.length > 0
+                ) {
+                    fail(
+                        "Assign the candidate through the recruitment round API",
+                        409
+                    );
+                }
+
+                if (newStatus === "REJECTED") {
+                    const pendingResults = rounds.some(
+                        round =>
+                            round.status !== "CANCELLED" &&
+                            round.results.some(
+                                result => result.status === "PENDING"
+                            )
+                    );
+
+                    if (pendingResults) {
+                        fail(
+                            "Evaluate the candidate through the recruitment round API",
+                            409
+                        );
+                    }
+                }
+
+                if (newStatus === "SELECTED") {
+                    for (const round of mandatoryRounds) {
+                        if (round.status !== "COMPLETED") {
+                            fail(
+                                `Recruitment round is incomplete: ${round.name}`,
+                                409
+                            );
+                        }
+
+                        if (round.results[0]?.status !== "PASSED") {
+                            fail(
+                                `Candidate has not passed: ${round.name}`,
+                                409
+                            );
+                        }
+                    }
+
+                    const selectedCount =
+                        await tx.application.count({
+                            where: {
+                                jobId: application.jobId,
+                                status: "SELECTED"
+                            }
+                        });
+
+                    if (
+                        selectedCount >=
+                        application.job.vacancies
+                    ) {
+                        fail(
+                            "All available job vacancies have been filled",
+                            409
+                        );
+                    }
+                }
+
+                const result =
+                    await tx.application.updateMany({
+                        where: {
+                            id: applicationId,
+                            status: application.status,
+                            job: {
+                                recruiterId: recruiter.recruiterId
+                            }
+                        },
+                        data: {
+                            status: newStatus
+                        }
+                    });
+
+                if (!result.count) {
+                    fail(
+                        "Application status has changed. Please refresh.",
+                        409
+                    );
+                }
+
+                return tx.application.findUnique({
+                    where: {
+                        id: applicationId
+                    },
+                    include: applicationInclude
+                });
             },
-            data: {
-                status: newStatus
+            {
+                isolationLevel: "Serializable"
             }
-        });
+        );
 
-    if (!result.count) {
-        fail("Application status has changed. Please refresh.", 409);
+        return formatApplication(updated);
+
+    } catch (error) {
+        if (error.code === "P2034") {
+            fail(
+                "Concurrent update detected. Please retry.",
+                409
+            );
+        }
+
+        throw error;
     }
-
-    const updated =
-        await prisma.application.findUnique({
-            where: {
-                id: applicationId
-            },
-            include: applicationInclude
-        });
-
-    return formatApplication(updated);
 }
