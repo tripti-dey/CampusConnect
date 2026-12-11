@@ -1,3 +1,4 @@
+import resumeRoutes from "./resume.routes.js";
 import notificationRoutes from "./notification.routes.js";
 import roundRoutes from "./round.routes.js";
 import driveRoutes from "./drive.routes.js";
@@ -29,5 +30,7 @@ router.use("/drives", driveRoutes);
 router.use("/rounds", roundRoutes);
 
 router.use("/notifications", notificationRoutes);
+
+router.use("/resumes", resumeRoutes);
 
 export default router;

@@ -66,19 +66,23 @@ model User {
 }
 
 model Student {
-  id             Int     @id @default(autoincrement())
-  userId         Int     @unique
-  rollNumber     String  @unique
-  college        String
-  degree         String  @default("B.Tech")
-  branch         String
-  cgpa           Decimal @db.Decimal(4, 2)
-  graduationYear Int
-  backlogs       Int     @default(0)
-  skills         Json
-  github         String?
-  linkedin       String?
-  resumeUrl      String?
+  id                 Int       @id @default(autoincrement())
+  userId             Int       @unique
+  rollNumber         String    @unique
+  college            String
+  degree             String    @default("B.Tech")
+  branch             String
+  cgpa               Decimal   @db.Decimal(4, 2)
+  graduationYear     Int
+  backlogs           Int       @default(0)
+  skills             Json
+  github             String?
+  linkedin           String?
+  resumeUrl          String?
+  resumeFileName     String?
+  resumeOriginalName String?
+  resumeSize         Int?
+  resumeUploadedAt   DateTime?
 
   user         User          @relation(fields: [userId], references: [id])
   applications Application[]
