@@ -1,189 +1,175 @@
-﻿import { createContext, useContext, useState } from "react";
-import { getStorage, setStorage, removeStorage } from "../services/storage";
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useState
+} from "react";
+
+import {
+    loginUser,
+    getCurrentUser
+} from "../services/authApi";
+
+import http, {
+    saveToken,
+    getToken,
+    removeToken,
+    getApiError
+} from "../services/http";
 
 const AuthContext = createContext(null);
 
-const demoUsers = [
-    {
-        id: 1,
-        fullName: "Demo Student",
-        email: "student@campusconnect.com",
-        role: "STUDENT",
-        accountStatus: "ACTIVE",
-        branch: "ECE",
-        cgpa: 8.25,
-        graduationYear: 2027,
-        backlogs: 0,
-        rollNumber: "ECE001",
-        college: "Example Engineering College",
-        skills: ["Java", "MySQL", "JavaScript"]
-    },
-    {
-        id: 2,
-        fullName: "Demo Recruiter",
-        email: "recruiter@campusconnect.com",
-        role: "RECRUITER",
-        companyName: "Example Technologies",
-        recruiterId: 1,
-        accountStatus: "APPROVED"
-    },
-    {
-        id: 3,
-        fullName: "Placement Administrator",
-        email: "admin@campusconnect.com",
-        role: "ADMIN",
-        accountStatus: "ACTIVE"
-    }
-];
-
 export function AuthProvider({ children }) {
 
-    const [users, setUsers] = useState(
-        () => getStorage("users", demoUsers)
-    );
+    const [user, setUser] = useState(null);
 
-    const [sessionId, setSessionId] = useState(
-        () => getStorage("session", null)
-    );
+    const [authLoading, setAuthLoading] = useState(true);
 
-    const user = users.find(
-        item => item.id === sessionId &&
-        ["ACTIVE", "APPROVED"].includes(item.accountStatus)
-    ) || null;
+    useEffect(() => {
 
-    function login(email, password) {
+        let active = true;
 
-        const account = users.find(
-            item => item.email.toLowerCase() ===
-            email.trim().toLowerCase()
+        const interceptor = http.interceptors.response.use(
+            response => response,
+            error => {
+
+                const status = error.response?.status;
+
+                const requestToken =
+                    error.config?.headers?.Authorization;
+
+                const currentToken = getToken();
+
+                if (
+                    status === 401 &&
+                    currentToken &&
+                    requestToken === `Bearer ${currentToken}`
+                ) {
+                    removeToken();
+                    setUser(null);
+                }
+
+                return Promise.reject(error);
+            }
         );
 
-        if (!account || password !== "Demo@123") {
-            return {
-                success: false,
-                message: "Invalid demo credentials."
-            };
+        async function restoreSession() {
+
+            const token = getToken();
+
+            if (!token) {
+                if (active) setAuthLoading(false);
+                return;
+            }
+
+            try {
+
+                const response = await getCurrentUser();
+
+                const account =
+                    response.user ??
+                    response.data?.user ??
+                    response.data;
+
+                if (!account?.id || !account?.role) {
+                    throw new Error("Invalid user response.");
+                }
+
+                if (active && getToken() === token) {
+                    setUser(account);
+                }
+
+            } catch {
+
+                if (active && getToken() === token) {
+                    removeToken();
+                    setUser(null);
+                }
+
+            } finally {
+
+                if (active) setAuthLoading(false);
+            }
         }
 
-        if (!["ACTIVE", "APPROVED"].includes(account.accountStatus)) {
-            return {
-                success: false,
-                message: "Account is inactive or awaiting approval."
-            };
-        }
+        restoreSession();
 
-        if (!setStorage("session", account.id)) {
-            return {
-                success: false,
-                message: "Unable to save session."
-            };
-        }
-
-        setSessionId(account.id);
-
-        return {
-            success: true,
-            user: account
+        return () => {
+            active = false;
+            http.interceptors.response.eject(interceptor);
         };
+
+    }, []);
+
+    async function login(email, password) {
+
+        try {
+
+            const response = await loginUser({
+                email: email.trim().toLowerCase(),
+                password
+            });
+
+            const token =
+                response.token ??
+                response.data?.token;
+
+            const account =
+                response.user ??
+                response.data?.user;
+
+            if (!token || !account?.id || !account?.role) {
+                return {
+                    success: false,
+                    message: "Invalid authentication response."
+                };
+            }
+
+            saveToken(token);
+
+            setUser(account);
+
+            return {
+                success: true,
+                user: account
+            };
+
+        } catch (error) {
+
+            return {
+                success: false,
+                message: getApiError(error)
+            };
+        }
     }
 
     function logout() {
-        removeStorage("session");
-        setSessionId(null);
+        removeToken();
+        setUser(null);
     }
 
-    function register(data, role) {
-
-        if (!["STUDENT", "RECRUITER"].includes(role)) {
-            return {
-                success: false,
-                message: "Invalid registration role."
-            };
-        }
-
-        const email = data.email.trim().toLowerCase();
-
-        if (users.some(item => item.email.toLowerCase() === email)) {
-            return {
-                success: false,
-                message: "Email already registered."
-            };
-        }
-
-        const profile = { ...data };
-
-        delete profile.password;
-        delete profile.confirmPassword;
-        delete profile.terms;
-
-        const newUser = {
-            ...profile,
-            id: crypto.randomUUID(),
-            email,
-            role,
-            accountStatus: role === "RECRUITER"
-                ? "PENDING"
-                : "ACTIVE"
-        };
-
-        if (role === "RECRUITER") {
-            newUser.recruiterId = newUser.id;
-        }
-
-        const updatedUsers = [...users, newUser];
-
-        if (!setStorage("users", updatedUsers)) {
-            return {
-                success: false,
-                message: "Unable to save registration."
-            };
-        }
-
-        setUsers(updatedUsers);
-
+    // Temporary compatibility until Batch 17.4
+    function register() {
         return {
-            success: true,
-            message: role === "RECRUITER"
-                ? "Registration submitted for approval."
-                : "Demo registration successful."
+            success: false,
+            message: "Registration integration is in progress."
         };
     }
 
-    function updateAccountStatus(id, status) {
-
-        if (user?.role !== "ADMIN") return false;
-
-        const account = users.find(item => item.id === id);
-
-        if (!account || account.role === "ADMIN") return false;
-
-        const allowed = account.role === "STUDENT"
-            ? ["ACTIVE", "INACTIVE"]
-            : ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"];
-
-        if (!allowed.includes(status)) return false;
-
-        const updatedUsers = users.map(item =>
-            item.id === id
-                ? { ...item, accountStatus: status }
-                : item
-        );
-
-        if (!setStorage("users", updatedUsers)) return false;
-
-        setUsers(updatedUsers);
-
-        return true;
+    // Temporary compatibility until admin integration
+    function updateAccountStatus() {
+        return false;
     }
 
     return (
         <AuthContext.Provider value={{
             user,
-            users,
+            users: user ? [user] : [],
             login,
             logout,
             register,
             updateAccountStatus,
+            authLoading,
             isAuthenticated: Boolean(user)
         }}>
             {children}

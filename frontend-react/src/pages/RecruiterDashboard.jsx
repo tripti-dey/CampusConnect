@@ -1,540 +1,557 @@
-﻿import { useState } from "react";
+import ApplicantManager from "../components/ApplicantManager";
+import { useEffect, useState, useRef } from "react";
 
 import { useAuth } from "../context/AuthContext";
-import { usePlacement } from "../context/PlacementContext";
-
-import {
-    getAllowedStatuses,
-    isJobOpen
-} from "../utils/eligibility";
 
 import Loading from "../components/Loading";
 
-const initialJob = {
-    title: "",
-    type: "FULL_TIME",
-    location: "",
-    workMode: "ONSITE",
-    salary: "",
-    vacancies: "",
-    description: "",
-    responsibilities: "",
-    skills: "",
-    branches: [],
-    minCgpa: "",
-    graduationYear: "",
-    maxBacklogs: "0",
-    deadline: ""
-};
+import RecruiterJobForm
+    from "../components/RecruiterJobForm";
+
+import {
+    fetchRecruiterDashboard,
+    fetchRecruiterJobs,
+    updateJobStatus
+} from "../services/recruiterApi";
+
+import { getApiError } from "../services/http";
 
 export default function RecruiterDashboard() {
 
     const { user } = useAuth();
 
-    const {
-        jobs,
-        applications,
-        announcements,
-        loading,
-        error,
-        publishJob,
-        updateJob,
-        toggleJobStatus,
-        updateApplicationStatus
-    } = usePlacement();
+    const [dashboard, setDashboard] = useState(null);
+    const [jobs, setJobs] = useState([]);
 
-    const [data, setData] = useState(initialJob);
-    const [editingId, setEditingId] = useState(null);
-    const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState(null);
+
+    const [showForm, setShowForm] = useState(false);
+    const [editingJob, setEditingJob] = useState(null);
+
+    const [selectedApplicantJob, setSelectedApplicantJob] =
+        useState(null);
+
     const [search, setSearch] = useState("");
-    const [filterStatus, setFilterStatus] = useState("");
+    const [statusFilter, setStatusFilter] = useState("");
 
-    const myJobs = jobs.filter(
-        job => job.recruiterId === user.recruiterId
-    );
+    const [busy, setBusy] = useState(false);
+    const [version, setVersion] = useState(0);
 
-    const myApplications = applications.filter(item =>
-        myJobs.some(job => job.id === item.jobId)
-    );
+    const actionLock = useRef(false);
 
-    const filteredApplications = myApplications.filter(item =>
-        item.studentName.toLowerCase().includes(search.toLowerCase()) &&
-        (!filterStatus || item.status === filterStatus)
-    );
+    useEffect(() => {
 
-    function update(event) {
+        if (user?.role !== "RECRUITER") return;
 
-        setData(previous => ({
-            ...previous,
-            [event.target.name]: event.target.value
-        }));
-    }
+        const controller = new AbortController();
 
-    function toggleBranch(branch) {
+        let active = true;
 
-        setData(previous => ({
-            ...previous,
-            branches: previous.branches.includes(branch)
-                ? previous.branches.filter(item => item !== branch)
-                : [...previous.branches, branch]
-        }));
-    }
+        async function loadDashboard() {
 
-    function handleSubmit(event) {
+            setLoading(true);
+            setError("");
 
-        event.preventDefault();
+            try {
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+                const [dashboardData, jobsData] =
+                    await Promise.all([
 
-        const skills = data.skills.split(",")
-            .map(item => item.trim())
-            .filter(Boolean);
+                        fetchRecruiterDashboard(
+                            controller.signal
+                        ),
 
-        if (
-            data.title.trim().length < 3 ||
-            !data.location.trim() ||
-            !data.salary.trim() ||
-            data.description.trim().length < 20 ||
-            !skills.length ||
-            !data.branches.length ||
-            !Number.isInteger(Number(data.vacancies)) ||
-            Number(data.vacancies) < 1 ||
-            data.minCgpa === "" ||
-            Number(data.minCgpa) < 0 ||
-            Number(data.minCgpa) > 10 ||
-            !Number.isInteger(Number(data.maxBacklogs)) ||
-            Number(data.maxBacklogs) < 0 ||
-            !data.graduationYear ||
-            !data.deadline ||
-            new Date(data.deadline + "T00:00:00") < today
-        ) {
-            setMessage("Please enter valid job details.");
-            return;
+                        fetchRecruiterJobs(
+                            controller.signal
+                        )
+
+                    ]);
+
+                if (!active) return;
+
+                setDashboard(dashboardData);
+                setJobs(jobsData);
+
+            } catch (err) {
+
+                if (!active || controller.signal.aborted) {
+                    return;
+                }
+
+                setError(
+                    err.response || err.request
+                        ? getApiError(err)
+                        : err.message
+                );
+
+            } finally {
+
+                if (active) {
+                    setLoading(false);
+                }
+            }
         }
 
-        const job = {
-            ...data,
-            skills,
-            vacancies: Number(data.vacancies),
-            minCgpa: Number(data.minCgpa),
-            maxBacklogs: Number(data.maxBacklogs),
-            graduationYears: [Number(data.graduationYear)]
+        loadDashboard();
+
+        return () => {
+            active = false;
+            controller.abort();
         };
 
-        delete job.graduationYear;
+    }, [user?.id, user?.role, version]);
 
-        const result = editingId === null
-            ? publishJob(job)
-            : updateJob(editingId, job);
+    function openCreateForm() {
 
-        setMessage(result.message);
+        setEditingJob(null);
+        setShowForm(true);
+        setMessage(null);
+    }
 
-        if (result.success) {
-            setData(initialJob);
-            setEditingId(null);
+    function openEditForm(job) {
+
+        setEditingJob(job);
+        setShowForm(true);
+        setMessage(null);
+    }
+
+    function closeForm() {
+
+        setShowForm(false);
+        setEditingJob(null);
+    }
+
+    function handleFormSuccess(text) {
+
+        closeForm();
+
+        setMessage({
+            success: true,
+            text
+        });
+
+        setVersion(previous => previous + 1);
+    }
+
+    async function handleStatusChange(job) {
+
+        if (actionLock.current) return;
+
+        const nextStatus = job.status === "ACTIVE"
+            ? "CLOSED"
+            : "ACTIVE";
+
+        const confirmed = window.confirm(
+            nextStatus === "CLOSED"
+                ? `Close applications for ${job.title}?`
+                : `Reopen applications for ${job.title}?`
+        );
+
+        if (!confirmed) return;
+
+        actionLock.current = true;
+        setBusy(true);
+        setMessage(null);
+
+        try {
+
+            const response = await updateJobStatus(
+                job.id,
+                nextStatus
+            );
+
+            if (response.success !== true) {
+                throw new Error(
+                    response.message || "Status update failed."
+                );
+            }
+
+            setMessage({
+                success: true,
+                text: nextStatus === "CLOSED"
+                    ? "Job closed successfully."
+                    : "Job reopened successfully."
+            });
+
+            setVersion(previous => previous + 1);
+
+        } catch (err) {
+
+            setMessage({
+                success: false,
+                text: err.response || err.request
+                    ? getApiError(err)
+                    : err.message
+            });
+
+        } finally {
+
+            actionLock.current = false;
+            setBusy(false);
         }
     }
 
-    function editJob(job) {
+    if (loading) {
 
-        setEditingId(job.id);
+        return (
+            <Loading message="Loading recruiter dashboard..." />
+        );
+    }
 
-        setData({
-            title: job.title,
-            type: job.type,
-            location: job.location,
-            workMode: job.workMode || "ONSITE",
-            salary: job.salary,
-            vacancies: job.vacancies,
-            description: job.description,
-            responsibilities: job.responsibilities || "",
-            skills: job.skills.join(", "),
-            branches: [...job.branches],
-            minCgpa: job.minCgpa,
-            graduationYear: job.graduationYears[0],
-            maxBacklogs: job.maxBacklogs,
-            deadline: job.deadline
-        });
+    if (error) {
 
-        document.getElementById("post-job")
-            ?.scrollIntoView({ behavior: "smooth" });
+        return (
+            <section className="section">
+
+                <h1>Recruiter Dashboard</h1>
+
+            <div className="form-actions">
+
+                <a
+                    href="#/placement-drives"
+                    className="primary-button"
+                >
+                    Placement Drives
+                </a>
+
+            </div>
+
+                <p className="error" role="alert">
+                    {error}
+                </p>
+
+                <button
+                    className="secondary-button"
+                    onClick={() =>
+                        setVersion(previous => previous + 1)
+                    }
+                >
+                    Try Again
+                </button>
+
+            </section>
+        );
+    }
+
+    if (!dashboard) {
+
+        return <p>Dashboard information unavailable.</p>;
     }
 
     const stats = [
-        ["Total Jobs", myJobs.length],
-        ["Active Jobs", myJobs.filter(isJobOpen).length],
-        ["Applications", myApplications.length],
-        ["Shortlisted", myApplications.filter(
-            item => item.status === "SHORTLISTED"
-        ).length],
-        ["Selected", myApplications.filter(
-            item => item.status === "SELECTED"
-        ).length]
+        ["Total Jobs", dashboard.totalJobs],
+        ["Active Jobs", dashboard.activeJobs],
+        ["Closed Jobs", dashboard.closedJobs],
+        ["Expired Jobs", dashboard.expiredJobs],
+        ["Available Jobs", dashboard.availableJobs],
+        ["Total Applications", dashboard.totalApplications],
+        ["Pending", dashboard.pending],
+        ["Shortlisted", dashboard.shortlisted],
+        ["Interviews", dashboard.interviews],
+        ["Selected", dashboard.selected],
+        ["Rejected", dashboard.rejected],
+        ["Withdrawn", dashboard.withdrawn]
     ];
 
-    if (loading) return <Loading />;
-    if (error) return <p className="error">{error}</p>;
+    const filteredJobs = jobs.filter(job => {
+
+        const query = search.trim().toLowerCase();
+
+        return (
+            [job.title, job.location]
+                .join(" ")
+                .toLowerCase()
+                .includes(query) &&
+            (!statusFilter || job.status === statusFilter)
+        );
+    });
 
     return (
+
         <section className="section">
 
             <h1>Recruiter Dashboard</h1>
 
-            <p>Welcome, {user.fullName}</p>
+            <p>Welcome, {user?.fullName}</p>
+
+            <article className="card">
+
+                <h2>Company Information</h2>
+
+                <div className="profile-grid">
+
+                    {[
+                        ["Company", user?.companyName],
+                        ["Recruiter", user?.fullName],
+                        ["Designation", user?.designation],
+                        ["Email", user?.email],
+                        ["Industry", user?.industry],
+                        ["Location", user?.companyLocation],
+                        ["Account Status", user?.accountStatus]
+                    ].map(([label, value]) => (
+
+                        <div key={label}>
+
+                            <strong>{label}</strong>
+
+                            <p>{value ?? "Not provided"}</p>
+
+                        </div>
+
+                    ))}
+
+                </div>
+
+            </article>
 
             <div className="stats-grid">
 
-                {stats.map(([label, value]) => (
+                {stats
+                    .filter(([, value]) =>
+                        typeof value === "number"
+                    )
+                    .map(([label, value]) => (
 
-                    <article className="card stat-card" key={label}>
-                        <h3>{label}</h3>
-                        <strong>{value}</strong>
+                        <article
+                            className="card stat-card"
+                            key={label}
+                        >
+
+                            <h3>{label}</h3>
+
+                            <strong>{value}</strong>
+
+                        </article>
+
+                    ))}
+
+            </div>
+
+            {message && (
+
+                <p
+                    role="status"
+                    style={{
+                        color: message.success
+                            ? "#22c55e"
+                            : "#ef4444"
+                    }}
+                >
+                    {message.text}
+                </p>
+
+            )}
+
+            <div className="form-actions">
+
+                <button
+                    className="primary-button"
+                    disabled={busy || showForm || Boolean(selectedApplicantJob)}
+                    onClick={openCreateForm}
+                >
+                    + Post New Job
+                </button>
+
+                <button
+                    className="secondary-button"
+                    disabled={busy || showForm || Boolean(selectedApplicantJob)}
+                    onClick={() =>
+                        setVersion(previous => previous + 1)
+                    }
+                >
+                    Refresh Dashboard
+                </button>
+
+            </div>
+
+            {showForm && (
+
+                <RecruiterJobForm
+                    key={editingJob?.id ?? "new"}
+                    job={editingJob}
+                    onSuccess={handleFormSuccess}
+                    onCancel={closeForm}
+                />
+
+            )}
+
+            {selectedApplicantJob && (
+
+                <ApplicantManager
+                    key={selectedApplicantJob.id}
+                    job={selectedApplicantJob}
+                    onClose={() => {
+                        setSelectedApplicantJob(null);
+                        setVersion(previous => previous + 1);
+                    }}
+                    onUpdated={() => {}}
+                />
+
+            )}
+
+            <h2>Manage Jobs</h2>
+
+            <div className="card filters">
+
+                <input
+                    placeholder="Search job title or location"
+                    value={search}
+                    onChange={event =>
+                        setSearch(event.target.value)
+                    }
+                />
+
+                <select
+                    value={statusFilter}
+                    onChange={event =>
+                        setStatusFilter(event.target.value)
+                    }
+                >
+
+                    <option value="">All Statuses</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="CLOSED">Closed</option>
+                    <option value="EXPIRED">Expired</option>
+
+                </select>
+
+            </div>
+
+            <p>{filteredJobs.length} jobs found</p>
+
+            <div className="jobs-grid">
+
+                {filteredJobs.map(job => (
+
+                    <article
+                        className="card job-card"
+                        key={job.id}
+                    >
+
+                        <h2>{job.title}</h2>
+
+                        <p>{job.location}</p>
+
+                        <p>
+                            {job.type.replaceAll("_", " ")}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>{" "}
+
+                            <span style={{
+                                color: job.status === "ACTIVE"
+                                    ? "#22c55e"
+                                    : "#ef4444"
+                            }}>
+                                {job.status}
+                            </span>
+
+                        </p>
+
+                        <p>
+                            <strong>Salary:</strong>{" "}
+                            {job.salary}
+                        </p>
+
+                        <p>
+                            <strong>Vacancies:</strong>{" "}
+                            {job.vacancies}
+                        </p>
+
+                        <p>
+                            <strong>Applications:</strong>{" "}
+                            {job._count?.applications ?? "-"}
+                        </p>
+
+                        <p>
+                            <strong>Minimum CGPA:</strong>{" "}
+                            {job.minCgpa}
+                        </p>
+
+                        <p>
+                            <strong>Branches:</strong>{" "}
+                            {job.branches.join(", ")}
+                        </p>
+
+                        <p>
+                            <strong>Graduation Years:</strong>{" "}
+                            {job.graduationYears.join(", ")}
+                        </p>
+
+                        <p>
+                            <strong>Maximum Backlogs:</strong>{" "}
+                            {job.maxBacklogs}
+                        </p>
+
+                        <p>
+                            <strong>Deadline:</strong>{" "}
+                            {job.deadline}
+                        </p>
+
+                        <p>
+                            <strong>Availability:</strong>{" "}
+                            {job.isOpen
+                                ? "Accepting applications"
+                                : "Not accepting applications"}
+                        </p>
+
+                        <div className="form-actions">
+
+                            <button
+                                className="secondary-button"
+                                disabled={busy || showForm || Boolean(selectedApplicantJob)}
+                                onClick={() => openEditForm(job)}
+                            >
+                                Edit Job
+                            </button>
+
+                            <button
+                                className="primary-button"
+                                disabled={busy || showForm || Boolean(selectedApplicantJob)}
+                                onClick={() =>
+                                    handleStatusChange(job)
+                                }
+                            >
+                                {job.status === "ACTIVE"
+                                    ? "Close Job"
+                                    : "Reopen Job"}
+                            </button>
+
+                            <button
+                                className="primary-button"
+                                disabled={busy || showForm || Boolean(selectedApplicantJob)}
+                                onClick={() => {
+                                    setSelectedApplicantJob(job);
+                                    setMessage(null);
+                                }}
+                            >
+                                View Applicants ({job._count?.applications ?? 0})
+                            </button>
+
+                        </div>
+
                     </article>
 
                 ))}
 
             </div>
 
-            <article className="card">
-                <h2>Company Profile</h2>
-                <p>Company: {user.companyName}</p>
-                <p>Email: {user.email}</p>
-                <p>Status: {user.accountStatus}</p>
-            </article>
+            {!filteredJobs.length && (
 
-            <form
-                id="post-job"
-                className="card"
-                onSubmit={handleSubmit}
-            >
+                <article className="card">
 
-                <h2>
-                    {editingId === null ? "Publish Job" : "Edit Job"}
-                </h2>
+                    <h3>No jobs found</h3>
 
-                <div className="form-grid">
+                    <p>
+                        Publish a new job or change your filters.
+                    </p>
 
-                    {[
-                        ["title", "Job Title", "text"],
-                        ["location", "Location", "text"],
-                        ["salary", "Salary", "text"],
-                        ["vacancies", "Vacancies", "number"],
-                        ["skills", "Skills (comma separated)", "text"],
-                        ["minCgpa", "Minimum CGPA", "number"],
-                        ["graduationYear", "Graduation Year", "number"],
-                        ["maxBacklogs", "Maximum Backlogs", "number"],
-                        ["deadline", "Deadline", "date"]
-                    ].map(([name, label, type]) => (
+                </article>
 
-                        <div className="form-group" key={name}>
-
-                            <label htmlFor={name}>{label}</label>
-
-                            <input
-                                id={name}
-                                name={name}
-                                type={type}
-                                step={name === "minCgpa" ? "0.01" : undefined}
-                                value={data[name]}
-                                onChange={update}
-                                required
-                            />
-
-                        </div>
-
-                    ))}
-
-                    <div className="form-group">
-
-                        <label>Job Type</label>
-
-                        <select
-                            name="type"
-                            value={data.type}
-                            onChange={update}
-                        >
-                            <option value="FULL_TIME">Full Time</option>
-                            <option value="INTERNSHIP">Internship</option>
-                            <option value="PART_TIME">Part Time</option>
-                        </select>
-
-                    </div>
-
-                    <div className="form-group">
-
-                        <label>Work Mode</label>
-
-                        <select
-                            name="workMode"
-                            value={data.workMode}
-                            onChange={update}
-                        >
-                            <option value="ONSITE">Onsite</option>
-                            <option value="REMOTE">Remote</option>
-                            <option value="HYBRID">Hybrid</option>
-                        </select>
-
-                    </div>
-
-                </div>
-
-                <label>Job Description</label>
-
-                <textarea
-                    name="description"
-                    value={data.description}
-                    onChange={update}
-                    required
-                />
-
-                <label>Responsibilities</label>
-
-                <textarea
-                    name="responsibilities"
-                    value={data.responsibilities}
-                    onChange={update}
-                />
-
-                <h3>Eligible Branches</h3>
-
-                <div className="form-actions">
-
-                    {["CSE", "ECE", "IT", "EE", "ME", "CE", "OTHER"]
-                        .map(branch => (
-
-                            <label className="checkbox-label" key={branch}>
-
-                                <input
-                                    type="checkbox"
-                                    checked={data.branches.includes(branch)}
-                                    onChange={() => toggleBranch(branch)}
-                                />
-
-                                {branch}
-
-                            </label>
-
-                        ))}
-
-                </div>
-
-                <p role="status">{message}</p>
-
-                <div className="form-actions">
-
-                    <button type="submit" className="primary-button">
-                        {editingId === null ? "Publish Job" : "Update Job"}
-                    </button>
-
-                    <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => {
-                            setData(initialJob);
-                            setEditingId(null);
-                            setMessage("");
-                        }}
-                    >
-                        Reset
-                    </button>
-
-                </div>
-
-            </form>
-
-            <article className="card">
-
-                <h2>Manage Jobs</h2>
-
-                <div className="table-container">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Job</th>
-                                <th>Vacancies</th>
-                                <th>Deadline</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {myJobs.map(job => (
-
-                                <tr key={job.id}>
-
-                                    <td>{job.title}</td>
-                                    <td>{job.vacancies}</td>
-                                    <td>{job.deadline}</td>
-                                    <td>{job.status}</td>
-
-                                    <td>
-
-                                        <button
-                                            className="secondary-button"
-                                            onClick={() => editJob(job)}
-                                        >
-                                            Edit
-                                        </button>
-
-                                        <button
-                                            className="secondary-button"
-                                            onClick={() => {
-                                                if (window.confirm("Change job status?")) {
-                                                    setMessage(
-                                                        toggleJobStatus(job.id).message
-                                                    );
-                                                }
-                                            }}
-                                        >
-                                            {job.status === "ACTIVE"
-                                                ? "Close"
-                                                : "Reopen"}
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </article>
-
-            <article className="card">
-
-                <h2>Manage Applicants</h2>
-
-                <div className="filters">
-
-                    <input
-                        placeholder="Search student"
-                        value={search}
-                        onChange={event => setSearch(event.target.value)}
-                    />
-
-                    <select
-                        value={filterStatus}
-                        onChange={event =>
-                            setFilterStatus(event.target.value)
-                        }
-                    >
-
-                        <option value="">All Statuses</option>
-
-                        {[
-                            "PENDING", "SHORTLISTED", "INTERVIEW",
-                            "SELECTED", "REJECTED", "WITHDRAWN"
-                        ].map(status => (
-                            <option key={status}>{status}</option>
-                        ))}
-
-                    </select>
-
-                </div>
-
-                <div className="table-container">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Branch</th>
-                                <th>CGPA</th>
-                                <th>Job</th>
-                                <th>Status</th>
-                                <th>Update Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {filteredApplications.map(item => (
-
-                                <tr key={item.applicationId}>
-
-                                    <td>{item.studentName}</td>
-                                    <td>{item.branch}</td>
-                                    <td>{item.cgpa}</td>
-                                    <td>{item.jobTitle}</td>
-                                    <td>{item.status}</td>
-
-                                    <td>
-
-                                        <select
-                                            value=""
-                                            disabled={
-                                                !getAllowedStatuses(item.status).length
-                                            }
-                                            onChange={event => {
-
-                                                if (!event.target.value) return;
-
-                                                const result =
-                                                    updateApplicationStatus(
-                                                        item.applicationId,
-                                                        event.target.value
-                                                    );
-
-                                                setMessage(result.message);
-                                            }}
-                                        >
-
-                                            <option value="">Select Status</option>
-
-                                            {getAllowedStatuses(item.status)
-                                                .map(status => (
-                                                    <option key={status}>
-                                                        {status}
-                                                    </option>
-                                                ))}
-
-                                        </select>
-
-                                    </td>
-
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
-                    {!filteredApplications.length && (
-                        <p>No applicants found.</p>
-                    )}
-
-                </div>
-
-            </article>
-
-            <article className="card">
-
-                <h2>Announcements</h2>
-
-                {announcements
-                    .filter(item =>
-                        ["ALL", "RECRUITER"].includes(item.audience)
-                    )
-                    .map(item => (
-                        <article key={item.id}>
-                            <h3>{item.title}</h3>
-                            <p>{item.message}</p>
-                        </article>
-                    ))}
-
-            </article>
+            )}
 
         </section>
     );

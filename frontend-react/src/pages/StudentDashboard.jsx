@@ -1,73 +1,248 @@
-﻿import { Link } from "react-router-dom";
-import JobCard from "../components/JobCard";
-import Loading from "../components/Loading";
+import { useStudentActivity } from "../context/StudentActivityContext";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
-import { usePlacement } from "../context/PlacementContext";
+
+import Loading from "../components/Loading";
+import LiveJobCard from "../components/LiveJobCard";
 
 import {
-    checkEligibility,
-    isJobOpen
-} from "../utils/eligibility";
+    fetchStudentProfile,
+    fetchStudentDashboard
+} from "../services/studentApi";
+
+import {
+    fetchEligibleJobs
+} from "../services/jobApi";
+
+import { getApiError } from "../services/http";
 
 export default function StudentDashboard() {
 
     const { user } = useAuth();
 
     const {
-        jobs,
-        applications,
         savedJobs,
-        announcements,
-        loading,
-        error
-    } = usePlacement();
+        loading: activityLoading,
+        error: activityError,
+        version,
+        refresh: refreshActivity
+    } = useStudentActivity();
 
-    const myApplications = applications.filter(
-        item => item.studentId === user.id
-    );
+    const [profile, setProfile] = useState(null);
+    const [dashboard, setDashboard] = useState(null);
+    const [eligibleJobs, setEligibleJobs] = useState([]);
 
-    const mySavedJobs = jobs.filter(job =>
-        savedJobs.some(item =>
-            item.studentId === user.id &&
-            item.jobId === job.id
-        )
-    );
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [retry, setRetry] = useState(0);
 
-    const eligibleJobs = jobs.filter(job =>
-        isJobOpen(job) &&
-        checkEligibility(user, job).isEligible
-    );
+    useEffect(() => {
+
+        if (!user || user.role !== "STUDENT") {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        let active = true;
+
+        async function loadDashboard() {
+
+            setLoading(true);
+            setError("");
+
+            try {
+
+                const [
+                    profileData,
+                    dashboardData,
+                    jobsData
+                ] = await Promise.all([
+
+                    fetchStudentProfile(
+                        controller.signal
+                    ),
+
+                    fetchStudentDashboard(
+                        controller.signal
+                    ),
+
+                    fetchEligibleJobs(
+                        controller.signal
+                    )
+
+                ]);
+
+                if (!active) return;
+
+                setProfile(profileData);
+                setDashboard(dashboardData);
+                setEligibleJobs(jobsData);
+
+            } catch (err) {
+
+                if (
+                    !active ||
+                    controller.signal.aborted
+                ) {
+                    return;
+                }
+
+                setError(
+                    err.response || err.request
+                        ? getApiError(err)
+                        : err.message
+                );
+
+            } finally {
+
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadDashboard();
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
+
+    }, [user?.id, user?.role, retry, version]);
+
+    if (loading) {
+
+        return (
+            <Loading message="Loading student dashboard..." />
+        );
+    }
+
+    if (error) {
+
+        return (
+            <section className="section">
+
+                <h1>Student Dashboard</h1>
+
+            <div className="form-actions">
+
+                <a
+                    href="#/placement-drives"
+                    className="primary-button"
+                >
+                    Placement Drives
+                </a>
+
+            </div>
+
+                <article className="card">
+
+                    <p className="error" role="alert">
+                        {error}
+                    </p>
+
+                    <button
+                        className="secondary-button"
+                        onClick={() =>
+                            setRetry(value => value + 1)
+                        }
+                    >
+                        Try Again
+                    </button>
+
+                </article>
+
+            </section>
+        );
+    }
+
+    if (!profile || !dashboard) {
+
+        return <p>Dashboard information unavailable.</p>;
+    }
 
     const stats = [
-        ["Eligible Jobs", eligibleJobs.length],
-        ["Applications", myApplications.length],
-        ["Saved Jobs", mySavedJobs.length],
-        ["Pending Applications", myApplications.filter(
-            item => item.status === "PENDING"
-        ).length],
-        ["Selected", myApplications.filter(
-            item => item.status === "SELECTED"
-        ).length]
+        ["Eligible Jobs", dashboard.eligibleJobs],
+        ["Total Applications", dashboard.totalApplications],
+        ["Saved Jobs", dashboard.savedJobs],
+        ["Pending", dashboard.pending],
+        ["Shortlisted", dashboard.shortlisted],
+        ["Interviews", dashboard.interviews],
+        ["Selected", dashboard.selected],
+        ["Rejected", dashboard.rejected],
+        ["Withdrawn", dashboard.withdrawn]
     ];
 
-    if (loading) return <Loading />;
-    if (error) return <p className="error">{error}</p>;
+    const profileFields = [
+        ["Full Name", profile.fullName],
+        ["Email", profile.email],
+        ["Phone", profile.phone],
+        ["Roll Number", profile.rollNumber],
+        ["College", profile.college],
+        ["Degree", profile.degree],
+        ["Branch", profile.branch],
+        ["CGPA", profile.cgpa],
+        ["Graduation Year", profile.graduationYear],
+        ["Backlogs", profile.backlogs],
+        ["Account Status", profile.accountStatus]
+    ];
+
+    const announcements =
+        dashboard.announcements || [];
 
     return (
+
         <section className="section">
 
             <h1>Student Dashboard</h1>
 
-            <p>Welcome, {user.fullName}</p>
+            <p>
+                Welcome, {profile.fullName}
+            </p>
+
+            <div className="form-actions">
+
+                <Link
+                    to="/jobs"
+                    className="primary-button"
+                >
+                    Explore Jobs
+                </Link>
+
+                <Link
+                    to="/applications"
+                    className="secondary-button"
+                >
+                    My Applications
+                </Link>
+
+                <button
+                    className="secondary-button"
+                    onClick={() =>
+                        setRetry(value => value + 1)
+                    }
+                >
+                    Refresh Dashboard
+                </button>
+
+            </div>
 
             <div className="stats-grid">
 
                 {stats.map(([label, value]) => (
 
-                    <article className="card stat-card" key={label}>
+                    <article
+                        className="card stat-card"
+                        key={label}
+                    >
+
                         <h3>{label}</h3>
-                        <strong>{value}</strong>
+
+                        <strong>{value ?? "-"}</strong>
+
                     </article>
 
                 ))}
@@ -80,123 +255,178 @@ export default function StudentDashboard() {
 
                 <div className="profile-grid">
 
-                    {[
-                        ["Name", user.fullName],
-                        ["Email", user.email],
-                        ["Phone", user.phone],
-                        ["Roll Number", user.rollNumber],
-                        ["College", user.college],
-                        ["Branch", user.branch],
-                        ["CGPA", user.cgpa],
-                        ["Graduation Year", user.graduationYear],
-                        ["Backlogs", user.backlogs],
-                        ["GitHub", user.github],
-                        ["LinkedIn", user.linkedin],
-                        ["Skills", user.skills?.join(", ")]
-                    ].map(([label, value]) => (
+                    {profileFields.map(([label, value]) => (
 
-                        <div className="profile-item" key={label}>
-                            <span>{label}</span>
-                            <strong>{value ?? "Not Provided"}</strong>
+                        <div key={label}>
+
+                            <strong>{label}</strong>
+
+                            <p>
+                                {value ?? "Not provided"}
+                            </p>
+
                         </div>
 
                     ))}
 
                 </div>
 
-            </article>
+                <h3>Technical Skills</h3>
 
-            <article className="card">
+                <p>
+                    {profile.skills?.length
+                        ? profile.skills.join(", ")
+                        : "No skills added"}
+                </p>
 
-                <h2>Recent Applications</h2>
+                <h3>Professional Links</h3>
 
-                {myApplications.length ? (
+                <p>
+                    <strong>GitHub:</strong>{" "}
+                    {profile.github || "Not provided"}
+                </p>
 
-                    <div className="table-container">
-
-                        <table>
-
-                            <thead>
-                                <tr>
-                                    <th>Job</th>
-                                    <th>Company</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                {[...myApplications]
-                                    .sort((a, b) =>
-                                        b.appliedDate.localeCompare(a.appliedDate)
-                                    )
-                                    .slice(0, 5)
-                                    .map(item => (
-
-                                        <tr key={item.applicationId}>
-                                            <td>{item.jobTitle}</td>
-                                            <td>{item.company}</td>
-                                            <td>{item.status}</td>
-                                        </tr>
-
-                                    ))}
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                ) : <p>No applications yet.</p>}
-
-                <Link to="/applications" className="secondary-button">
-                    View All Applications
-                </Link>
+                <p>
+                    <strong>LinkedIn:</strong>{" "}
+                    {profile.linkedin || "Not provided"}
+                </p>
 
             </article>
 
             <h2>Saved Jobs</h2>
 
-            <div className="jobs-grid">
+            {activityLoading ? (
 
-                {mySavedJobs.map(job => (
-                    <JobCard key={job.id} job={job} />
-                ))}
+                <p>Loading saved jobs...</p>
 
-            </div>
+            ) : activityError ? (
 
-            {!mySavedJobs.length && <p>No saved jobs.</p>}
+                <div className="card">
+
+                    <p className="error">{activityError}</p>
+
+                    <button
+                        className="secondary-button"
+                        onClick={() => refreshActivity()}
+                    >
+                        Retry
+                    </button>
+
+                </div>
+
+            ) : (
+
+                <>
+
+                    <div className="jobs-grid">
+
+                        {savedJobs
+                            .filter(item => item.job)
+                            .map(item => (
+
+                                <LiveJobCard
+                                    key={item.jobId}
+                                    job={item.job}
+                                    user={user}
+                                    isEligible={
+                                        eligibleJobs.some(
+                                            job => job.id === item.jobId
+                                        )
+                                    }
+                                />
+
+                            ))}
+
+                    </div>
+
+                    {!savedJobs.length && (
+                        <p>No saved jobs yet.</p>
+                    )}
+
+                </>
+
+            )}
 
             <h2>Recommended Opportunities</h2>
+
+            <p>
+                Opportunities matching your academic
+                eligibility criteria.
+            </p>
 
             <div className="jobs-grid">
 
                 {eligibleJobs.slice(0, 4).map(job => (
-                    <JobCard key={job.id} job={job} />
+
+                    <LiveJobCard
+                        key={job.id}
+                        job={job}
+                        user={user}
+                        isEligible={true}
+                    />
+
                 ))}
 
             </div>
 
-            <Link to="/jobs" className="primary-button">
-                Explore All Jobs
+            {!eligibleJobs.length && (
+
+                <article className="card">
+
+                    <h3>No eligible opportunities</h3>
+
+                    <p>
+                        New opportunities will appear
+                        when you meet their eligibility
+                        requirements.
+                    </p>
+
+                </article>
+
+            )}
+
+            <Link
+                to="/jobs"
+                className="primary-button"
+            >
+                View All Opportunities
             </Link>
 
             <article className="card">
 
-                <h2>Announcements</h2>
+                <h2>Latest Announcements</h2>
 
-                {announcements
-                    .filter(item =>
-                        ["ALL", "STUDENT"].includes(item.audience)
-                    )
-                    .map(item => (
+                {announcements.map(item => (
 
-                        <article key={item.id}>
-                            <h3>{item.title}</h3>
-                            <p>{item.message}</p>
-                        </article>
+                    <article
+                        key={item.id}
+                        style={{
+                            borderBottom: "1px solid var(--border)",
+                            padding: "15px 0"
+                        }}
+                    >
 
-                    ))}
+                        <h3>{item.title}</h3>
+
+                        <small>
+                            {new Date(
+                                item.createdAt
+                            ).toLocaleDateString("en-IN")}
+                        </small>
+
+                        <p style={{
+                            whiteSpace: "pre-wrap"
+                        }}>
+                            {item.message}
+                        </p>
+
+                    </article>
+
+                ))}
+
+                {!announcements.length && (
+                    <p>No announcements available.</p>
+                )}
 
             </article>
 

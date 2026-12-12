@@ -1,9 +1,16 @@
-﻿import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
+
 import { useAuth } from "../context/AuthContext";
+
+import Loading from "./Loading";
 
 export default function ProtectedRoute({ roles }) {
 
-    const { user } = useAuth();
+    const { user, authLoading } = useAuth();
+
+    if (authLoading) {
+        return <Loading message="Verifying your session..." />;
+    }
 
     if (!user) {
         return <Navigate to="/login" replace />;

@@ -1,4 +1,5 @@
-﻿import { StrictMode } from "react";
+import { StudentActivityProvider } from "./context/StudentActivityContext";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 
@@ -16,11 +17,13 @@ createRoot(document.getElementById("root")).render(
 
             <AuthProvider>
 
-                <PlacementProvider>
+                <StudentActivityProvider>
+<PlacementProvider>
 
                     <App />
 
                 </PlacementProvider>
+</StudentActivityProvider>
 
             </AuthProvider>
 

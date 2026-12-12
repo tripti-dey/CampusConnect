@@ -1,162 +1,272 @@
-﻿import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { usePlacement } from "../context/PlacementContext";
+﻿import StudentRoundProgress from "../components/StudentRoundProgress";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+import Loading from "../components/Loading";
+
+import {
+    useStudentActivity
+} from "../context/StudentActivityContext";
+
+const statuses = [
+    "PENDING",
+    "SHORTLISTED",
+    "INTERVIEW",
+    "SELECTED",
+    "REJECTED",
+    "WITHDRAWN"
+];
+
+const statusColors = {
+    PENDING: "#eab308",
+    SHORTLISTED: "#38bdf8",
+    INTERVIEW: "#a78bfa",
+    SELECTED: "#22c55e",
+    REJECTED: "#ef4444",
+    WITHDRAWN: "#a1a1aa"
+};
 
 export default function Applications() {
 
-    const { user } = useAuth();
-
     const {
         applications,
-        withdrawApplication
-    } = usePlacement();
+        loading,
+        error,
+        busy,
+        refresh,
+        withdraw
+    } = useStudentActivity();
 
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("");
-    const [sort, setSort] = useState("NEWEST");
-    const [selectedId, setSelectedId] = useState(null);
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState(null);
 
-    const myApplications = applications.filter(
-        item => item.studentId === user.id
-    );
+    function getTitle(item) {
 
-    const filtered = myApplications
-        .filter(item =>
-            `${item.jobTitle} ${item.company}`
-                .toLowerCase()
-                .includes(search.toLowerCase()) &&
-            (!status || item.status === status)
-        )
-        .sort((a, b) => {
+        return item.jobTitle ||
+            item.job?.title ||
+            "Job";
+    }
 
-            if (sort === "COMPANY") {
-                return a.company.localeCompare(b.company);
-            }
+    function getCompany(item) {
 
-            return sort === "OLDEST"
-                ? a.appliedDate.localeCompare(b.appliedDate)
-                : b.appliedDate.localeCompare(a.appliedDate);
-        });
+        const company =
+            item.company || item.job?.company;
 
-    const selected = myApplications.find(
-        item => item.applicationId === selectedId
-    );
+        return typeof company === "string"
+            ? company
+            : company?.name || "Company";
+    }
 
-    function handleWithdraw(id) {
+    const filteredApplications = applications.filter(item => {
 
-        if (!window.confirm("Withdraw this application?")) return;
+        const query = search.trim().toLowerCase();
 
-        const result = withdrawApplication(id);
+        const matchesSearch = [
+            getTitle(item),
+            getCompany(item)
+        ].join(" ").toLowerCase().includes(query);
 
-        setMessage(result.message);
+        const matchesStatus =
+            !status || item.status === status;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    async function handleWithdraw(item) {
+
+        const confirmed = window.confirm(
+            `Withdraw your application for ${getTitle(item)}? ` +
+            "You will not be able to apply again for this job."
+        );
+
+        if (!confirmed) return;
+
+        const result = await withdraw(
+            item.applicationId ?? item.id
+        );
+
+        setMessage(result);
+    }
+
+    if (loading) {
+
+        return (
+            <Loading message="Loading applications..." />
+        );
+    }
+
+    if (error) {
+
+        return (
+            <section className="section">
+
+                <h1>My Applications</h1>
+
+                <p className="error">{error}</p>
+
+                <button
+                    className="secondary-button"
+                    onClick={() => refresh()}
+                >
+                    Try Again
+                </button>
+
+            </section>
+        );
     }
 
     return (
+
         <section className="section">
 
             <h1>My Applications</h1>
 
+            <p>
+                Track your recruitment progress.
+            </p>
+
+            <div className="stats-grid">
+
+                {[
+                    ["Total Applications", applications.length],
+                    ["Pending", applications.filter(
+                        item => item.status === "PENDING"
+                    ).length],
+                    ["Interviews", applications.filter(
+                        item => item.status === "INTERVIEW"
+                    ).length],
+                    ["Selected", applications.filter(
+                        item => item.status === "SELECTED"
+                    ).length]
+                ].map(([label, value]) => (
+
+                    <article
+                        className="card stat-card"
+                        key={label}
+                    >
+                        <h3>{label}</h3>
+                        <strong>{value}</strong>
+                    </article>
+
+                ))}
+
+            </div>
+
             <div className="card filters">
 
                 <input
-                    placeholder="Search applications"
+                    placeholder="Search job or company"
                     value={search}
-                    onChange={event => setSearch(event.target.value)}
+                    onChange={event =>
+                        setSearch(event.target.value)
+                    }
                 />
 
                 <select
                     value={status}
-                    onChange={event => setStatus(event.target.value)}
+                    onChange={event =>
+                        setStatus(event.target.value)
+                    }
                 >
 
                     <option value="">All Statuses</option>
 
-                    {[
-                        "PENDING",
-                        "SHORTLISTED",
-                        "INTERVIEW",
-                        "SELECTED",
-                        "REJECTED",
-                        "WITHDRAWN"
-                    ].map(item => (
-                        <option key={item}>{item}</option>
+                    {statuses.map(item => (
+                        <option key={item} value={item}>
+                            {item}
+                        </option>
                     ))}
 
                 </select>
 
-                <select
-                    value={sort}
-                    onChange={event => setSort(event.target.value)}
+                <button
+                    className="secondary-button"
+                    disabled={busy}
+                    onClick={() => refresh()}
                 >
-                    <option value="NEWEST">Newest First</option>
-                    <option value="OLDEST">Oldest First</option>
-                    <option value="COMPANY">Company Name</option>
-                </select>
+                    Refresh
+                </button>
 
             </div>
 
-            <p role="status">{message}</p>
+            {message && (
+                <p
+                    role="status"
+                    style={{
+                        color: message.success
+                            ? "#22c55e"
+                            : "#ef4444"
+                    }}
+                >
+                    {message.message}
+                </p>
+            )}
 
-            <div className="card table-container">
+            <div className="table-container">
 
                 <table>
 
                     <thead>
                         <tr>
-                            <th>Application ID</th>
+                            <th>Job Title</th>
                             <th>Company</th>
-                            <th>Job</th>
                             <th>Applied Date</th>
                             <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
+                            <th>Action</th>
+                        <th>Recruitment Progress</th></tr>
                     </thead>
 
                     <tbody>
 
-                        {filtered.map(item => (
+                        {filteredApplications.map(item => (
 
-                            <tr key={item.applicationId}>
+                            <tr key={
+                                item.applicationId ?? item.id
+                            }>
 
-                                <td>
-                                    {item.applicationId.slice(0, 8)}
-                                </td>
+                                <td>{getTitle(item)}</td>
 
-                                <td>{item.company}</td>
-                                <td>{item.jobTitle}</td>
-
-                                <td>
-                                    {new Date(item.appliedDate)
-                                        .toLocaleDateString()}
-                                </td>
-
-                                <td>{item.status}</td>
+                                <td>{getCompany(item)}</td>
 
                                 <td>
+                                    {new Date(
+                                        item.appliedDate
+                                    ).toLocaleDateString("en-IN")}
+                                </td>
 
-                                    <button
-                                        className="secondary-button"
-                                        onClick={() =>
-                                            setSelectedId(item.applicationId)
-                                        }
-                                    >
-                                        View
-                                    </button>
+                                <td style={{
+                                    color: statusColors[item.status],
+                                    fontWeight: 600
+                                }}>
+                                    {item.status}
+                                </td>
 
-                                    <button
-                                        className="secondary-button"
-                                        disabled={item.status !== "PENDING"}
-                                        onClick={() =>
-                                            handleWithdraw(item.applicationId)
-                                        }
-                                    >
-                                        Withdraw
-                                    </button>
+                                <td>
+
+                                    {item.status === "PENDING" ? (
+
+                                        <button
+                                            className="secondary-button"
+                                            disabled={busy}
+                                            onClick={() =>
+                                                handleWithdraw(item)
+                                            }
+                                        >
+                                            Withdraw
+                                        </button>
+
+                                    ) : "-"}
 
                                 </td>
 
-                            </tr>
+                            
+<td>
+    <StudentRoundProgress
+        applicationId={item.applicationId ?? item.id}
+    />
+</td>
+</tr>
 
                         ))}
 
@@ -164,45 +274,24 @@ export default function Applications() {
 
                 </table>
 
-                {!filtered.length && <p>No applications found.</p>}
-
             </div>
 
-            {selected && (
+            {!filteredApplications.length && (
 
                 <article className="card">
 
-                    <h2>Application Details</h2>
+                    <h3>No applications found</h3>
 
-                    <p>Job: {selected.jobTitle}</p>
-                    <p>Company: {selected.company}</p>
-                    <p>Current Status: {selected.status}</p>
+                    <p>
+                        Explore opportunities or change your filters.
+                    </p>
 
-                    <h3>Recruitment Progress</h3>
-
-                    {["PENDING", "SHORTLISTED", "INTERVIEW", "SELECTED"]
-                        .includes(selected.status) ? (
-
-                        <progress
-                            max="4"
-                            value={
-                                ["PENDING", "SHORTLISTED", "INTERVIEW", "SELECTED"]
-                                    .indexOf(selected.status) + 1
-                            }
-                        />
-
-                    ) : (
-
-                        <p>Application {selected.status.toLowerCase()}.</p>
-
-                    )}
-
-                    <button
-                        className="secondary-button"
-                        onClick={() => setSelectedId(null)}
+                    <Link
+                        to="/jobs"
+                        className="primary-button"
                     >
-                        Close Details
-                    </button>
+                        Explore Jobs
+                    </Link>
 
                 </article>
 
@@ -211,3 +300,4 @@ export default function Applications() {
         </section>
     );
 }
+

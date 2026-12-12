@@ -1,544 +1,553 @@
-﻿import { useState } from "react";
+﻿import AdminRoundOverview from "../components/AdminRoundOverview";
+import AdminManagement from "../components/AdminManagement";
+import { useEffect, useState } from "react";
+
 import { useAuth } from "../context/AuthContext";
-import { usePlacement } from "../context/PlacementContext";
+
 import Loading from "../components/Loading";
 
-export default function AdminDashboard() {
+import {
+    fetchAdminDashboard,
+    fetchAnnouncements
+} from "../services/adminApi";
 
-    const {
-        user,
-        users,
-        updateAccountStatus
-    } = useAuth();
+import { getApiError } from "../services/http";
 
-    const {
-        jobs,
-        applications,
-        announcements,
-        loading,
-        error,
-        toggleJobStatus,
-        publishAnnouncement
-    } = usePlacement();
-
-    const [search, setSearch] = useState("");
-    const [message, setMessage] = useState("");
-
-    const [announcement, setAnnouncement] = useState({
-        title: "",
-        audience: "ALL",
-        message: ""
-    });
-
-    const students = users.filter(item => item.role === "STUDENT");
-
-    const recruiters = users.filter(item => item.role === "RECRUITER");
-
-    const placedIds = new Set(
-        applications
-            .filter(item => item.status === "SELECTED")
-            .map(item => item.studentId)
-    );
-
-    const placedStudents = students.filter(
-        student => placedIds.has(student.id)
-    );
-
-    const placementRate = students.length
-        ? (placedStudents.length / students.length) * 100
-        : 0;
-
-    const stats = [
-        ["Registered Students", students.length],
-        ["Registered Recruiters", recruiters.length],
-        ["Total Jobs", jobs.length],
-        ["Total Applications", applications.length],
-        ["Placed Students", placedStudents.length],
-        ["Pending Approvals", recruiters.filter(
-            item => item.accountStatus === "PENDING"
-        ).length]
-    ];
-
-    const filteredStudents = students.filter(item =>
-        `${item.fullName} ${item.rollNumber} ${item.branch}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
-
-    function changeStatus(id, status) {
-
-        if (!window.confirm(`Change account status to ${status}?`)) {
-            return;
-        }
-
-        const success = updateAccountStatus(id, status);
-
-        setMessage(success
-            ? "Account status updated."
-            : "Unable to update account."
-        );
-    }
-
-    function handleAnnouncement(event) {
-
-        event.preventDefault();
-
-        if (
-            !announcement.title.trim() ||
-            !announcement.message.trim()
-        ) {
-            setMessage("Enter announcement details.");
-            return;
-        }
-
-        const result = publishAnnouncement({
-            title: announcement.title.trim(),
-            audience: announcement.audience,
-            message: announcement.message.trim()
-        });
-
-        setMessage(result.message);
-
-        if (result.success) {
-
-            setAnnouncement({
-                title: "",
-                audience: "ALL",
-                message: ""
-            });
-        }
-    }
-
-    if (loading) return <Loading />;
-    if (error) return <p className="error">{error}</p>;
+function StatGroup({ title, items }) {
 
     return (
-        <section className="section">
 
-            <h1>Admin Dashboard</h1>
+        <section style={{ marginBottom: "30px" }}>
 
-            <p>Welcome, {user.fullName}</p>
-
-            <p role="status">{message}</p>
+            <h2>{title}</h2>
 
             <div className="stats-grid">
 
-                {stats.map(([label, value]) => (
+                {items.map(([label, value]) => (
 
-                    <article className="card stat-card" key={label}>
+                    <article
+                        className="card stat-card"
+                        key={label}
+                    >
+
                         <h3>{label}</h3>
-                        <strong>{value}</strong>
+
+                        <strong>
+                            {typeof value === "number"
+                                ? value.toLocaleString("en-IN")
+                                : value ?? "-"}
+                        </strong>
+
                     </article>
 
                 ))}
 
             </div>
 
-            <article className="card">
+        </section>
+    );
+}
 
-                <h2>Student Management</h2>
+export default function AdminDashboard() {
 
-                <input
-                    placeholder="Search students"
-                    value={search}
-                    onChange={event => setSearch(event.target.value)}
-                />
+    const { user } = useAuth();
 
-                <div className="table-container">
+    const [dashboard, setDashboard] = useState(null);
+    const [announcements, setAnnouncements] = useState([]);
 
-                    <table>
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [announcementError, setAnnouncementError] =
+        useState("");
 
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Roll Number</th>
-                                <th>Branch</th>
-                                <th>CGPA</th>
-                                <th>Placement</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
+    const [version, setVersion] = useState(0);
 
-                        <tbody>
+    const [managementOpen, setManagementOpen] = useState(false);
 
-                            {filteredStudents.map(student => (
+    useEffect(() => {
 
-                                <tr key={student.id}>
+        if (user?.role !== "ADMIN") return;
 
-                                    <td>{student.fullName}</td>
-                                    <td>{student.rollNumber}</td>
-                                    <td>{student.branch}</td>
-                                    <td>{student.cgpa}</td>
+        const controller = new AbortController();
 
-                                    <td>
-                                        {placedIds.has(student.id)
-                                            ? "Placed"
-                                            : "Not Placed"}
-                                    </td>
-
-                                    <td>{student.accountStatus}</td>
+        let active = true;
 
-                                    <td>
+        async function loadDashboard() {
 
-                                        <button
-                                            className="secondary-button"
-                                            onClick={() => changeStatus(
-                                                student.id,
-                                                student.accountStatus === "ACTIVE"
-                                                    ? "INACTIVE"
-                                                    : "ACTIVE"
-                                            )}
-                                        >
-                                            {student.accountStatus === "ACTIVE"
-                                                ? "Deactivate"
-                                                : "Activate"}
-                                        </button>
+            setLoading(true);
+            setError("");
+            setAnnouncementError("");
 
-                                    </td>
+            try {
 
-                                </tr>
+                const [statsResult, announcementResult] =
+                    await Promise.allSettled([
 
-                            ))}
+                        fetchAdminDashboard(
+                            controller.signal
+                        ),
 
-                        </tbody>
+                        fetchAnnouncements(
+                            controller.signal
+                        )
 
-                    </table>
+                    ]);
 
-                </div>
+                if (!active) return;
 
-            </article>
+                if (statsResult.status === "rejected") {
+                    throw statsResult.reason;
+                }
 
-            <article className="card">
+                setDashboard(statsResult.value);
 
-                <h2>Recruiter Management</h2>
+                if (announcementResult.status === "fulfilled") {
 
-                <div className="table-container">
+                    setAnnouncements(
+                        announcementResult.value
+                    );
 
-                    <table>
+                } else {
 
-                        <thead>
-                            <tr>
-                                <th>Recruiter</th>
-                                <th>Company</th>
-                                <th>Email</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+                    setAnnouncements([]);
 
-                        <tbody>
+                    setAnnouncementError(
+                        getApiError(announcementResult.reason)
+                    );
+                }
 
-                            {recruiters.map(recruiter => (
+            } catch (err) {
 
-                                <tr key={recruiter.id}>
+                if (!active || controller.signal.aborted) {
+                    return;
+                }
 
-                                    <td>{recruiter.fullName}</td>
-                                    <td>{recruiter.companyName}</td>
-                                    <td>{recruiter.email}</td>
-                                    <td>{recruiter.accountStatus}</td>
+                setError(
+                    err.response || err.request
+                        ? getApiError(err)
+                        : err.message
+                );
 
-                                    <td>
-
-                                        {recruiter.accountStatus === "PENDING" ? (
+            } finally {
 
-                                            <>
-                                                <button
-                                                    className="primary-button"
-                                                    onClick={() => changeStatus(
-                                                        recruiter.id, "APPROVED"
-                                                    )}
-                                                >
-                                                    Approve
-                                                </button>
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        }
 
-                                                <button
-                                                    className="secondary-button"
-                                                    onClick={() => changeStatus(
-                                                        recruiter.id, "REJECTED"
-                                                    )}
-                                                >
-                                                    Reject
-                                                </button>
-                                            </>
+        loadDashboard();
 
-                                        ) : (
+        return () => {
+            active = false;
+            controller.abort();
+        };
 
-                                            <button
-                                                className="secondary-button"
-                                                onClick={() => changeStatus(
-                                                    recruiter.id,
-                                                    recruiter.accountStatus === "APPROVED"
-                                                        ? "SUSPENDED"
-                                                        : "APPROVED"
-                                                )}
-                                            >
-                                                {recruiter.accountStatus === "APPROVED"
-                                                    ? "Suspend"
-                                                    : "Approve"}
-                                            </button>
+    }, [user?.id, user?.role, version]);
 
-                                        )}
+    function refreshDashboard() {
 
-                                    </td>
+        setVersion(previous => previous + 1);
+    }
 
-                                </tr>
+    if (loading) {
 
-                            ))}
+        return (
+            <Loading message="Loading admin dashboard..." />
+        );
+    }
 
-                        </tbody>
+    if (error) {
 
-                    </table>
+        return (
 
-                </div>
+            <section className="section">
 
-            </article>
+                <h1>Admin Dashboard</h1>
 
-            <article className="card">
+            <div className="form-actions">
 
-                <h2>Job Management</h2>
+                <a
+                    href="#/placement-drives"
+                    className="primary-button"
+                >
+                    Placement Drives
+                </a>
 
-                <div className="table-container">
+            </div>
 
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Job</th>
-                                <th>Company</th>
-                                <th>Deadline</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {jobs.map(job => (
-
-                                <tr key={job.id}>
-
-                                    <td>{job.title}</td>
-                                    <td>{job.company}</td>
-                                    <td>{job.deadline}</td>
-                                    <td>{job.status}</td>
-
-                                    <td>
-
-                                        <button
-                                            className="secondary-button"
-                                            onClick={() => {
-
-                                                if (window.confirm("Change job status?")) {
-                                                    setMessage(
-                                                        toggleJobStatus(job.id).message
-                                                    );
-                                                }
-                                            }}
-                                        >
-                                            {job.status === "ACTIVE"
-                                                ? "Close"
-                                                : "Reopen"}
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </article>
-
-            <article className="card">
-
-                <h2>Application Monitoring</h2>
-
-                <div className="table-container">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Job</th>
-                                <th>Company</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {applications.map(item => (
-
-                                <tr key={item.applicationId}>
-                                    <td>{item.studentName}</td>
-                                    <td>{item.jobTitle}</td>
-                                    <td>{item.company}</td>
-                                    <td>{item.status}</td>
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
-                    {!applications.length && (
-                        <p>No applications available.</p>
-                    )}
-
-                </div>
-
-            </article>
-
-            <article className="card">
-
-                <h2>Placement Reports</h2>
-
-                <h3>
-                    Overall Placement Rate: {placementRate.toFixed(2)}%
-                </h3>
-
-                <progress
-                    max="100"
-                    value={placementRate}
-                />
-
-                <p>
-                    {placedStudents.length} of {students.length}
-                    {" "}students placed.
+                <p className="error" role="alert">
+                    {error}
                 </p>
 
-                <div className="table-container">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Branch</th>
-                                <th>Students</th>
-                                <th>Placed</th>
-                                <th>Placement Rate</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {["CSE", "ECE", "IT", "EE", "ME", "CE", "OTHER"]
-                                .map(branch => {
-
-                                    const total = students.filter(
-                                        item => item.branch === branch
-                                    ).length;
-
-                                    const placed = placedStudents.filter(
-                                        item => item.branch === branch
-                                    ).length;
-
-                                    const rate = total
-                                        ? placed / total * 100
-                                        : 0;
-
-                                    return (
-
-                                        <tr key={branch}>
-                                            <td>{branch}</td>
-                                            <td>{total}</td>
-                                            <td>{placed}</td>
-                                            <td>{rate.toFixed(2)}%</td>
-                                        </tr>
-
-                                    );
-                                })}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </article>
-
-            <form
-                className="card"
-                onSubmit={handleAnnouncement}
-            >
-
-                <h2>Publish Announcement</h2>
-
-                <label>Title</label>
-
-                <input
-                    value={announcement.title}
-                    onChange={event => setAnnouncement({
-                        ...announcement,
-                        title: event.target.value
-                    })}
-                    required
-                />
-
-                <label>Audience</label>
-
-                <select
-                    value={announcement.audience}
-                    onChange={event => setAnnouncement({
-                        ...announcement,
-                        audience: event.target.value
-                    })}
+                <button
+                    className="secondary-button"
+                    onClick={refreshDashboard}
                 >
-                    <option value="ALL">Everyone</option>
-                    <option value="STUDENT">Students</option>
-                    <option value="RECRUITER">Recruiters</option>
-                </select>
-
-                <label>Message</label>
-
-                <textarea
-                    value={announcement.message}
-                    maxLength={1000}
-                    onChange={event => setAnnouncement({
-                        ...announcement,
-                        message: event.target.value
-                    })}
-                    required
-                />
-
-                <button type="submit" className="primary-button">
-                    Publish Announcement
+                    Try Again
                 </button>
 
-            </form>
+            </section>
+
+        );
+    }
+
+    if (!dashboard) {
+
+        return <p>Dashboard information unavailable.</p>;
+    }
+
+    if (managementOpen) {
+
+        return (
+            <section className="section">
+
+                <button
+                    className="secondary-button"
+                    onClick={() => {
+                        setManagementOpen(false);
+                        refreshDashboard();
+                    }}
+                >
+                    Back to Dashboard
+                </button>
+
+                <AdminManagement />
+
+            </section>
+        );
+    }
+
+    const studentStats = [
+        ["Total Students", dashboard.totalStudents],
+        ["Active Students", dashboard.activeStudents],
+        ["Inactive Students", dashboard.inactiveStudents]
+    ];
+
+    const recruiterStats = [
+        ["Total Recruiters", dashboard.totalRecruiters],
+        ["Approved Recruiters", dashboard.approvedRecruiters],
+        ["Pending Recruiters", dashboard.pendingRecruiters],
+        ["Rejected Recruiters", dashboard.rejectedRecruiters],
+        ["Suspended Recruiters", dashboard.suspendedRecruiters],
+        ["Total Companies", dashboard.totalCompanies]
+    ];
+
+    const jobStats = [
+        ["Total Jobs", dashboard.totalJobs],
+        ["Active Jobs", dashboard.activeJobs],
+        ["Closed Jobs", dashboard.closedJobs],
+        ["Expired Jobs", dashboard.expiredJobs],
+        ["Available Jobs", dashboard.availableJobs]
+    ];
+
+    const applicationStats = [
+        ["Pending", dashboard.pendingApplications, "#eab308"],
+        ["Shortlisted", dashboard.shortlistedApplications, "#38bdf8"],
+        ["Interview", dashboard.interviews, "#a78bfa"],
+        ["Selected", dashboard.selectedApplications, "#22c55e"],
+        ["Rejected", dashboard.rejectedApplications, "#ef4444"],
+        ["Withdrawn", dashboard.withdrawnApplications, "#a1a1aa"]
+    ];
+
+    const placementRate =
+        Number(dashboard.placementRate ?? 0);
+
+    const notPlaced = Math.max(
+        0,
+        dashboard.totalStudents - dashboard.placedStudents
+    );
+
+    const latestAnnouncements = [...announcements]
+        .sort((a, b) =>
+            new Date(b.createdAt) - new Date(a.createdAt)
+        )
+        .slice(0, 5);
+
+    return (
+
+        <section className="section">
+
+            <h1>Admin Dashboard</h1>
+
+            <p>
+                Welcome, {user?.fullName}
+            </p>
+
+            <p>
+                Campus placement and recruitment overview.
+            </p>
+
+            <div className="form-actions">
+
+                <button
+                    className="primary-button"
+                    onClick={refreshDashboard}
+                >
+                    Refresh Dashboard
+                </button>
+
+                <button
+                    className="primary-button"
+                    onClick={() => setManagementOpen(true)}
+                >
+                    Open Admin Management
+                </button>
+
+                <a
+                    href="#/placement-drives"
+                    className="primary-button"
+                >
+                    Placement Drives
+                </a>
+
+            </div>
+
+            <StatGroup
+                title="Placement Overview"
+                items={[
+                    ["Total Students", dashboard.totalStudents],
+                    ["Total Companies", dashboard.totalCompanies],
+                    ["Total Jobs", dashboard.totalJobs],
+                    ["Total Applications", dashboard.totalApplications],
+                    ["Placed Students", dashboard.placedStudents],
+                    ["Placement Rate", `${placementRate.toFixed(2)}%`]
+                ]}
+            />
 
             <article className="card">
 
-                <h2>Published Announcements</h2>
+                <h2>Placement Performance</h2>
 
-                {announcements.map(item => (
+                <div className="stats-grid">
 
-                    <article key={item.id}>
+                    <div className="card stat-card">
+
+                        <h3>Placed Students</h3>
+
+                        <strong style={{ color: "#22c55e" }}>
+                            {dashboard.placedStudents}
+                        </strong>
+
+                    </div>
+
+                    <div className="card stat-card">
+
+                        <h3>Not Yet Selected</h3>
+
+                        <strong>
+                            {notPlaced}
+                        </strong>
+
+                    </div>
+
+                    <div className="card stat-card">
+
+                        <h3>Placement Percentage</h3>
+
+                        <strong style={{ color: "#a78bfa" }}>
+                            {placementRate.toFixed(2)}%
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div
+                    role="progressbar"
+                    aria-label="Placement percentage"
+                    aria-valuenow={placementRate}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    style={{
+                        height: "18px",
+                        background: "#27272a",
+                        borderRadius: "10px",
+                        overflow: "hidden",
+                        marginTop: "20px"
+                    }}
+                >
+
+                    <div style={{
+                        width: `${Math.min(
+                            100,
+                            Math.max(0, placementRate)
+                        )}%`,
+                        height: "100%",
+                        background: "#8b5cf6",
+                        borderRadius: "10px"
+                    }}/>
+
+                </div>
+
+                <p style={{ marginTop: "12px" }}>
+
+                    Percentage of registered students
+                    with at least one selected application.
+
+                </p>
+
+            </article>
+
+            <StatGroup
+                title="Student Statistics"
+                items={studentStats}
+            />
+
+            <StatGroup
+                title="Recruiter and Company Statistics"
+                items={recruiterStats}
+            />
+
+            {dashboard.pendingRecruiters > 0 && (
+
+                <article className="card">
+
+                    <h3 style={{ color: "#eab308" }}>
+                        Pending Recruiter Approvals
+                    </h3>
+
+                    <p>
+                        {dashboard.pendingRecruiters} recruiter
+                        account(s) awaiting administrative approval.
+                    </p>
+
+                </article>
+
+            )}
+
+            <StatGroup
+                title="Job Statistics"
+                items={jobStats}
+            />
+
+            <StatGroup
+                title="Application Statistics"
+                items={[
+                    ["Total Applications", dashboard.totalApplications],
+                    ...applicationStats.map(
+                        ([label, value]) => [label, value]
+                    )
+                ]}
+            />
+
+            <article className="card">
+
+                <h2>Application Status Distribution</h2>
+
+                {applicationStats.map(([label, count, color]) => {
+
+                    const percentage =
+                        dashboard.totalApplications > 0
+                            ? ((count ?? 0) /
+                                dashboard.totalApplications) * 100
+                            : 0;
+
+                    return (
+
+                        <div
+                            key={label}
+                            style={{ marginBottom: "18px" }}
+                        >
+
+                            <div style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                marginBottom: "8px"
+                            }}>
+
+                                <strong>{label}</strong>
+
+                                <span>
+                                    {count ?? "-"} (
+                                    {percentage.toFixed(1)}%)
+                                </span>
+
+                            </div>
+
+                            <div style={{
+                                height: "12px",
+                                background: "#27272a",
+                                borderRadius: "8px",
+                                overflow: "hidden"
+                            }}>
+
+                                <div style={{
+                                    width: `${percentage}%`,
+                                    height: "100%",
+                                    background: color,
+                                    borderRadius: "8px"
+                                }}/>
+
+                            </div>
+
+                        </div>
+
+                    );
+                })}
+
+            </article>
+
+            <article className="card">
+
+                <AdminRoundOverview />
+
+                <h2>Latest Announcements</h2>
+
+                <p>
+                    Total announcements: {
+                        dashboard.totalAnnouncements
+                    }
+                </p>
+
+                {announcementError && (
+
+                    <p className="error">
+                        {announcementError}
+                    </p>
+
+                )}
+
+                {latestAnnouncements.map(item => (
+
+                    <article
+                        key={item.id}
+                        style={{
+                            padding: "15px 0",
+                            borderBottom: "1px solid #3f3f46"
+                        }}
+                    >
 
                         <h3>{item.title}</h3>
 
-                        <p>{item.message}</p>
+                        <small>
+                            {new Date(
+                                item.createdAt
+                            ).toLocaleDateString("en-IN")}
+                        </small>
 
-                        <small>Audience: {item.audience}</small>
+                        <p style={{
+                            whiteSpace: "pre-wrap"
+                        }}>
+                            {item.message}
+                        </p>
 
                     </article>
 
                 ))}
 
-                {!announcements.length && (
-                    <p>No announcements published.</p>
+                {!announcementError &&
+                    !latestAnnouncements.length && (
+
+                    <p>No announcements available.</p>
+
                 )}
 
             </article>
 
         </section>
+
     );
 }
+
+

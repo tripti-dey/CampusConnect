@@ -1,4 +1,5 @@
-﻿import { Routes, Route } from "react-router-dom";
+import PlacementDrives from "./pages/PlacementDrives";
+import { Routes, Route } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -22,6 +23,21 @@ export default function App() {
         <Routes>
 
             <Route element={<Layout />}>
+
+                <Route element={
+                    <ProtectedRoute roles={[
+                        "STUDENT",
+                        "RECRUITER",
+                        "ADMIN"
+                    ]} />
+                }>
+
+                    <Route
+                        path="placement-drives"
+                        element={<PlacementDrives />}
+                    />
+
+                </Route>
 
                 <Route index element={<Home />} />
 

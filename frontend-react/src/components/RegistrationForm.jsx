@@ -1,11 +1,13 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 
 import {
     validateStudent,
     validateRecruiter
 } from "../utils/validation";
+
+import { registerAccount } from "../services/registrationApi";
+import { getApiError } from "../services/http";
 
 const commonFields = [
     ["fullName", "Full Name", "text"],
@@ -39,9 +41,16 @@ const recruiterFields = [
     ["companyDescription", "Company Description", "textarea"]
 ];
 
-export default function RegistrationForm({ role }) {
+const optionalFields = [
+    "skills",
+    "github",
+    "linkedin",
+    "companySize",
+    "companyWebsite",
+    "companyDescription"
+];
 
-    const { register } = useAuth();
+export default function RegistrationForm({ role }) {
 
     const isStudent = role === "STUDENT";
 
@@ -51,15 +60,20 @@ export default function RegistrationForm({ role }) {
     ];
 
     const [data, setData] = useState(() => ({
-        ...Object.fromEntries(fields.map(field => [field[0], ""])),
-        terms: false,
-        password: "Demo@123",
-        confirmPassword: "Demo@123"
+        ...Object.fromEntries(
+            fields.map(field => [field[0], ""])
+        ),
+        ...(isStudent ? { backlogs: "0" } : {}),
+        password: "",
+        confirmPassword: "",
+        terms: false
     }));
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState("");
     const [success, setSuccess] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     function update(event) {
 
@@ -69,120 +83,343 @@ export default function RegistrationForm({ role }) {
             ...previous,
             [name]: type === "checkbox" ? checked : value
         }));
+
+        setErrors(previous => ({
+            ...previous,
+            [name]: ""
+        }));
+
+        setMessage("");
     }
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
 
         event.preventDefault();
+
+        if (submitting || success) return;
+
+        setMessage("");
 
         const validationErrors = isStudent
             ? validateStudent(data)
             : validateRecruiter(data);
 
+        if (
+            data.password.length < 8 ||
+            new TextEncoder().encode(data.password).length > 72
+        ) {
+            validationErrors.password =
+                "Password must be at least 8 characters and at most 72 bytes.";
+        }
+
+        if (data.password !== data.confirmPassword) {
+            validationErrors.confirmPassword =
+                "Passwords do not match.";
+        }
+
+        if (!data.terms) {
+            validationErrors.terms =
+                "Please accept the terms and conditions.";
+        }
+
+        if (isStudent && data.cgpa.trim() === "") {
+            validationErrors.cgpa = "CGPA is required.";
+        }
+
         setErrors(validationErrors);
-        setMessage("");
 
         if (Object.keys(validationErrors).length) return;
 
-        const profile = { ...data };
+        const payload = {
+            fullName: data.fullName.trim(),
+            email: data.email.trim().toLowerCase(),
+            phone: data.phone.trim(),
+            password: data.password,
+            confirmPassword: data.confirmPassword,
+            terms: data.terms
+        };
 
         if (isStudent) {
-            profile.cgpa = Number(data.cgpa);
-            profile.graduationYear = Number(data.graduationYear);
-            profile.backlogs = Number(data.backlogs);
-            profile.skills = data.skills
-                .split(",")
-                .map(skill => skill.trim())
-                .filter(Boolean);
+
+            Object.assign(payload, {
+                rollNumber: data.rollNumber.trim().toUpperCase(),
+                college: data.college.trim(),
+                branch: data.branch,
+                cgpa: Number(data.cgpa),
+                graduationYear: Number(data.graduationYear),
+                backlogs: Number(data.backlogs),
+                skills: data.skills
+                    .split(",")
+                    .map(skill => skill.trim())
+                    .filter(Boolean)
+            });
+
+            if (data.github.trim()) {
+                payload.github = data.github.trim();
+            }
+
+            if (data.linkedin.trim()) {
+                payload.linkedin = data.linkedin.trim();
+            }
+
+        } else {
+
+            Object.assign(payload, {
+                designation: data.designation.trim(),
+                companyName: data.companyName.trim(),
+                industry: data.industry.trim(),
+                companyLocation: data.companyLocation.trim()
+            });
+
+            for (const key of [
+                "companySize",
+                "companyWebsite",
+                "companyDescription"
+            ]) {
+                if (data[key].trim()) {
+                    payload[key] = data[key].trim();
+                }
+            }
         }
 
-        const result = register(profile, role);
+        setSubmitting(true);
 
-        setSuccess(result.success);
-        setMessage(result.message);
+        try {
+
+            const result = await registerAccount(role, payload);
+
+            if (result.success !== true) {
+                setMessage(
+                    result.message || "Registration failed."
+                );
+                return;
+            }
+
+            setSuccess(true);
+
+            setData(previous => ({
+                ...previous,
+                password: "",
+                confirmPassword: ""
+            }));
+
+        } catch (error) {
+
+            setMessage(getApiError(error));
+
+            const details = error.response?.data?.errors;
+
+            if (Array.isArray(details)) {
+
+                const fieldErrors = {};
+
+                for (const item of details) {
+
+                    const field = item.path || item.param || item.field;
+
+                    if (field) {
+                        fieldErrors[field] =
+                            item.msg || item.message || "Invalid value.";
+                    }
+                }
+
+                setErrors(fieldErrors);
+            }
+
+        } finally {
+            setSubmitting(false);
+        }
+    }
+
+    if (success) {
+
+        return (
+            <section className="auth-page">
+
+                <article className="card form-container">
+
+                    <h1>Registration Successful</h1>
+
+                    <p role="status">
+                        {isStudent
+                            ? "Your student account has been created successfully. You can now log in."
+                            : "Your recruiter account has been created. Please wait for administrator approval before logging in."
+                        }
+                    </p>
+
+                    <Link
+                        to="/login"
+                        className="primary-button"
+                    >
+                        Go to Login
+                    </Link>
+
+                </article>
+
+            </section>
+        );
     }
 
     return (
         <section className="auth-page">
 
             <form
-                className="card registration-container"
+                className="card form-container"
                 onSubmit={handleSubmit}
                 noValidate
             >
 
                 <h1>
-                    {isStudent ? "Student" : "Recruiter"} Registration
+                    {isStudent
+                        ? "Student Registration"
+                        : "Recruiter Registration"}
                 </h1>
 
-                <div className="form-grid">
+                <p>
+                    {isStudent
+                        ? "Create your CampusConnect student account."
+                        : "Register your company recruiter account."}
+                </p>
 
-                    {fields.map(([name, label, type, options]) => (
+                {!isStudent && (
+                    <p>
+                        Recruiter accounts require administrator approval.
+                    </p>
+                )}
 
-                        <div className="form-group" key={name}>
+                {fields.map(([name, label, type, options]) => (
 
-                            <label htmlFor={name}>{label}</label>
+                    <div key={name}>
 
-                            {type === "select" ? (
+                        <label htmlFor={name}>
+                            {label}
+                            {optionalFields.includes(name)
+                                ? " (Optional)"
+                                : " *"}
+                        </label>
 
-                                <select
-                                    id={name}
-                                    name={name}
-                                    value={data[name]}
-                                    onChange={update}
-                                >
-                                    <option value="">Select</option>
+                        {type === "select" ? (
 
-                                    {options.map(option => (
-                                        <option key={option}>
-                                            {option}
-                                        </option>
-                                    ))}
+                            <select
+                                id={name}
+                                name={name}
+                                value={data[name]}
+                                onChange={update}
+                                disabled={submitting}
+                            >
 
-                                </select>
+                                <option value="">
+                                    Select {label}
+                                </option>
 
-                            ) : type === "textarea" ? (
+                                {options.map(option => (
+                                    <option
+                                        key={option}
+                                        value={option}
+                                    >
+                                        {option}
+                                    </option>
+                                ))}
 
-                                <textarea
-                                    id={name}
-                                    name={name}
-                                    value={data[name]}
-                                    onChange={update}
-                                />
+                            </select>
 
-                            ) : (
+                        ) : type === "textarea" ? (
 
-                                <input
-                                    id={name}
-                                    name={name}
-                                    type={type}
-                                    step={name === "cgpa" ? "0.01" : undefined}
-                                    value={data[name]}
-                                    onChange={update}
-                                />
+                            <textarea
+                                id={name}
+                                name={name}
+                                value={data[name]}
+                                onChange={update}
+                                disabled={submitting}
+                                rows={4}
+                            />
 
-                            )}
+                        ) : (
 
+                            <input
+                                id={name}
+                                name={name}
+                                type={type}
+                                value={data[name]}
+                                onChange={update}
+                                disabled={submitting}
+                                min={type === "number" ? 0 : undefined}
+                                max={
+                                    name === "cgpa" ? 10 :
+                                    name === "backlogs" ? 100 :
+                                    undefined
+                                }
+                                step={
+                                    name === "cgpa" ? "0.01" :
+                                    name === "backlogs" ? "1" :
+                                    undefined
+                                }
+                            />
+
+                        )}
+
+                        {errors[name] && (
                             <small className="error">
                                 {errors[name]}
                             </small>
+                        )}
 
-                        </div>
+                    </div>
+                ))}
 
-                    ))}
+                <h2>Account Security</h2>
 
-                </div>
+                <label htmlFor="password">
+                    Password *
+                </label>
 
-                <div className="card">
+                <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    value={data.password}
+                    onChange={update}
+                    autoComplete="new-password"
+                    disabled={submitting}
+                    placeholder="Create a strong password"
+                />
 
-                    <h3>Demo Registration</h3>
+                <small className="error">
+                    {errors.password}
+                </small>
 
-                    <p>
-                        All accounts use the temporary password
-                        Demo@123. Do not enter real personal data.
-                    </p>
+                <label htmlFor="confirmPassword">
+                    Confirm Password *
+                </label>
 
-                </div>
+                <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type={showPassword ? "text" : "password"}
+                    value={data.confirmPassword}
+                    onChange={update}
+                    autoComplete="new-password"
+                    disabled={submitting}
+                    placeholder="Re-enter your password"
+                />
+
+                <small className="error">
+                    {errors.confirmPassword}
+                </small>
+
+                <label className="checkbox-label">
+
+                    <input
+                        type="checkbox"
+                        checked={showPassword}
+                        onChange={event =>
+                            setShowPassword(event.target.checked)
+                        }
+                    />
+
+                    Show passwords
+
+                </label>
 
                 <label className="checkbox-label">
 
@@ -191,33 +428,48 @@ export default function RegistrationForm({ role }) {
                         name="terms"
                         checked={data.terms}
                         onChange={update}
+                        disabled={submitting}
                     />
 
-                    I understand this is a demonstration system.
+                    I accept the terms and conditions.
 
                 </label>
 
-                <small className="error">{errors.terms}</small>
+                <small className="error">
+                    {errors.terms}
+                </small>
 
-                <p
-                    role="status"
-                    className={success ? "success" : "error"}
-                >
-                    {message}
-                </p>
+                {message && (
+                    <p className="error" role="alert">
+                        {message}
+                    </p>
+                )}
 
                 <button
                     type="submit"
                     className="primary-button"
-                    disabled={success}
+                    disabled={submitting}
                 >
-                    Create Account
+                    {submitting
+                        ? "Creating account..."
+                        : "Register"}
                 </button>
 
                 <p>
-                    Already registered?
-                    {" "}
+                    Already registered?{" "}
                     <Link to="/login">Login</Link>
+                </p>
+
+                <p>
+                    {isStudent ? (
+                        <Link to="/recruiter-register">
+                            Register as a recruiter
+                        </Link>
+                    ) : (
+                        <Link to="/register">
+                            Register as a student
+                        </Link>
+                    )}
                 </p>
 
             </form>

@@ -1,14 +1,16 @@
-﻿import { useState } from "react";
-import JobCard from "../components/JobCard";
+﻿import { useEffect, useState } from "react";
+
+import LiveJobCard from "../components/LiveJobCard";
 import Loading from "../components/Loading";
 
 import { useAuth } from "../context/AuthContext";
-import { usePlacement } from "../context/PlacementContext";
 
 import {
-    isJobOpen,
-    checkEligibility
-} from "../utils/eligibility";
+    fetchJobs,
+    fetchEligibleJobs
+} from "../services/jobApi";
+
+import { getApiError } from "../services/http";
 
 const initialFilters = {
     search: "",
@@ -20,75 +22,133 @@ const initialFilters = {
 
 export default function Jobs() {
 
-    const { user } = useAuth();
-    const { jobs, loading, error } = usePlacement();
+    const { user, authLoading } = useAuth();
+
+    const [jobs, setJobs] = useState([]);
+    const [eligibleIds, setEligibleIds] = useState([]);
 
     const [filters, setFilters] = useState(initialFilters);
 
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [retry, setRetry] = useState(0);
+
+    const isStudent = user?.role === "STUDENT";
+
+    useEffect(() => {
+
+        if (authLoading) return;
+
+        const controller = new AbortController();
+
+        let active = true;
+
+        setLoading(true);
+        setError("");
+
+        const timer = setTimeout(async () => {
+
+            try {
+
+                const {
+                    eligibility,
+                    ...apiFilters
+                } = filters;
+
+                const [jobData, eligibleData] =
+                    await Promise.all([
+
+                        fetchJobs(
+                            apiFilters,
+                            controller.signal
+                        ),
+
+                        isStudent
+                            ? fetchEligibleJobs(
+                                controller.signal
+                            )
+                            : Promise.resolve([])
+
+                    ]);
+
+                if (!active) return;
+
+                setJobs(jobData);
+
+                setEligibleIds(
+                    eligibleData.map(job => job.id)
+                );
+
+            } catch (err) {
+
+                if (!active || controller.signal.aborted) {
+                    return;
+                }
+
+                setJobs([]);
+                setEligibleIds([]);
+                setError(
+                    err.response || err.request
+                        ? getApiError(err)
+                        : err.message
+                );
+
+            } finally {
+
+                if (active) {
+                    setLoading(false);
+                }
+            }
+
+        }, 350);
+
+        return () => {
+            active = false;
+            clearTimeout(timer);
+            controller.abort();
+        };
+
+    }, [filters, user?.id, isStudent, authLoading, retry]);
+
     function updateFilter(event) {
+
+        const { name, value } = event.target;
+
         setFilters(previous => ({
             ...previous,
-            [event.target.name]: event.target.value
+            [name]: value
         }));
     }
 
+    const eligibleSet = new Set(eligibleIds);
+
     const filteredJobs = jobs.filter(job => {
 
-        if (!isJobOpen(job)) return false;
+        if (!isStudent || !filters.eligibility) {
+            return true;
+        }
 
-        const query = filters.search.trim().toLowerCase();
+        const eligible = eligibleSet.has(job.id);
 
-        const matchesSearch = [
-            job.title,
-            job.company,
-            job.location,
-            ...job.skills
-        ].join(" ").toLowerCase().includes(query);
-
-        const matchesBranch =
-            !filters.branch ||
-            job.branches.includes(filters.branch);
-
-        const matchesType =
-            !filters.type ||
-            job.type === filters.type;
-
-        const matchesLocation =
-            !filters.location ||
-            job.location.toLowerCase().includes(
-                filters.location.toLowerCase()
-            );
-
-        const matchesEligibility =
-            !filters.eligibility ||
-            user?.role !== "STUDENT" ||
-            checkEligibility(user, job).isEligible;
-
-        return matchesSearch &&
-            matchesBranch &&
-            matchesType &&
-            matchesLocation &&
-            matchesEligibility;
+        return filters.eligibility === "eligible"
+            ? eligible
+            : !eligible;
     });
-
-    if (loading) {
-        return <Loading message="Loading opportunities..." />;
-    }
-
-    if (error) {
-        return <p className="error">{error}</p>;
-    }
 
     return (
         <section className="section">
 
             <h1>Available Opportunities</h1>
 
+            <p>
+                Explore current recruitment opportunities.
+            </p>
+
             <div className="card filters">
 
                 <input
                     name="search"
-                    placeholder="Search jobs, companies or skills"
+                    placeholder="Search jobs or companies"
                     value={filters.search}
                     onChange={updateFilter}
                 />
@@ -100,10 +160,15 @@ export default function Jobs() {
                 >
                     <option value="">All Branches</option>
 
-                    {["CSE", "ECE", "IT", "EE", "ME", "CE", "OTHER"]
-                        .map(branch => (
-                            <option key={branch}>{branch}</option>
-                        ))}
+                    {[
+                        "CSE", "ECE", "IT",
+                        "EE", "ME", "CE", "OTHER"
+                    ].map(branch => (
+                        <option key={branch}>
+                            {branch}
+                        </option>
+                    ))}
+
                 </select>
 
                 <select
@@ -112,52 +177,116 @@ export default function Jobs() {
                     onChange={updateFilter}
                 >
                     <option value="">All Job Types</option>
-                    <option value="FULL_TIME">Full Time</option>
-                    <option value="INTERNSHIP">Internship</option>
-                    <option value="PART_TIME">Part Time</option>
+
+                    <option value="FULL_TIME">
+                        Full Time
+                    </option>
+
+                    <option value="INTERNSHIP">
+                        Internship
+                    </option>
+
+                    <option value="PART_TIME">
+                        Part Time
+                    </option>
+
                 </select>
 
                 <input
                     name="location"
-                    placeholder="Location"
+                    placeholder="Search location"
                     value={filters.location}
                     onChange={updateFilter}
                 />
 
-                {user?.role === "STUDENT" && (
+                {isStudent && (
                     <select
                         name="eligibility"
                         value={filters.eligibility}
                         onChange={updateFilter}
                     >
-                        <option value="">All Opportunities</option>
-                        <option value="eligible">Eligible Only</option>
+                        <option value="">
+                            All Opportunities
+                        </option>
+
+                        <option value="eligible">
+                            Eligible Only
+                        </option>
+
+                        <option value="notEligible">
+                            Not Eligible
+                        </option>
+
                     </select>
                 )}
 
                 <button
+                    type="button"
                     className="secondary-button"
-                    onClick={() => setFilters(initialFilters)}
+                    onClick={() => setFilters({
+                        ...initialFilters
+                    })}
                 >
                     Reset Filters
                 </button>
 
             </div>
 
-            <p>{filteredJobs.length} jobs found.</p>
+            {(loading || authLoading) ? (
 
-            <div className="jobs-grid">
+                <Loading message="Loading opportunities..." />
 
-                {filteredJobs.map(job => (
-                    <JobCard key={job.id} job={job} />
-                ))}
+            ) : error ? (
 
-            </div>
+                <article className="card">
 
-            {!filteredJobs.length && (
-                <div className="message">
-                    No matching opportunities found.
-                </div>
+                    <p className="error" role="alert">
+                        {error}
+                    </p>
+
+                    <button
+                        className="secondary-button"
+                        onClick={() => setRetry(value => value + 1)}
+                    >
+                        Try Again
+                    </button>
+
+                </article>
+
+            ) : (
+
+                <>
+
+                    <p>
+                        {filteredJobs.length} opportunities found
+                    </p>
+
+                    <div className="jobs-grid">
+
+                        {filteredJobs.map(job => (
+
+                            <LiveJobCard
+                                key={job.id}
+                                job={job}
+                                user={user}
+                                isEligible={eligibleSet.has(job.id)}
+                            />
+
+                        ))}
+
+                    </div>
+
+                    {!filteredJobs.length && (
+                        <article className="card">
+                            <h3>No opportunities found</h3>
+                            <p>
+                                Try changing your search filters.
+                            </p>
+                        </article>
+                    )}
+
+                </>
+
             )}
 
         </section>

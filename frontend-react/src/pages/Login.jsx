@@ -1,50 +1,92 @@
-﻿import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+
+import {
+    Link,
+    Navigate,
+    useNavigate
+} from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
-import { validateLogin } from "../utils/validation";
+
+import Loading from "../components/Loading";
+
+const dashboardRoutes = {
+    STUDENT: "/student-dashboard",
+    RECRUITER: "/recruiter-dashboard",
+    ADMIN: "/admin-dashboard"
+};
 
 export default function Login() {
 
-    const { login } = useAuth();
+    const { login, user, authLoading } = useAuth();
+
     const navigate = useNavigate();
 
-    const [data, setData] = useState({
-        email: "",
-        password: ""
-    });
-
-    const [errors, setErrors] = useState({});
-    const [message, setMessage] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
 
-    function handleSubmit(event) {
+    const [message, setMessage] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+
+    async function handleSubmit(event) {
 
         event.preventDefault();
 
-        const validationErrors = validateLogin(data);
+        if (submitting) return;
 
-        setErrors(validationErrors);
         setMessage("");
 
-        if (Object.keys(validationErrors).length) return;
-
-        const result = login(data.email, data.password);
-
-        if (!result.success) {
-            setMessage(result.message);
+        if (!email.trim() || !password) {
+            setMessage("Email and password are required.");
             return;
         }
 
-        const routes = {
-            STUDENT: "/student-dashboard",
-            RECRUITER: "/recruiter-dashboard",
-            ADMIN: "/admin-dashboard"
-        };
+        setSubmitting(true);
 
-        navigate(routes[result.user.role], {
-            replace: true
-        });
+        try {
+
+            const formData = new FormData(event.currentTarget);
+
+            const submittedEmail = String(
+                formData.get("email") || ""
+            ).trim().toLowerCase();
+
+            const submittedPassword = String(
+                formData.get("password") || ""
+            );
+
+            const result = await login(
+                submittedEmail,
+                submittedPassword
+            );
+
+            if (!result.success) {
+                setMessage(result.message);
+                return;
+            }
+
+            navigate(
+                dashboardRoutes[result.user.role] || "/",
+                { replace: true }
+            );
+
+        } finally {
+            setSubmitting(false);
+        }
+    }
+
+    if (authLoading) {
+        return <Loading message="Checking your session..." />;
+    }
+
+    if (user) {
+        return (
+            <Navigate
+                to={dashboardRoutes[user.role] || "/"}
+                replace
+            />
+        );
     }
 
     return (
@@ -53,36 +95,41 @@ export default function Login() {
             <form
                 className="card form-container"
                 onSubmit={handleSubmit}
-                noValidate
             >
 
                 <h1>Welcome Back</h1>
 
-                <label>Email Address</label>
+                <p>Sign in to your CampusConnect account.</p>
+
+                <label htmlFor="email">
+                    Email Address
+                </label>
 
                 <input
+                    id="email" name="email"
                     type="email"
-                    value={data.email}
-                    onChange={event => setData({
-                        ...data,
-                        email: event.target.value
-                    })}
+                    placeholder="Enter your email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={event => setEmail(event.target.value)}
+                    required
+                    disabled={submitting}
                 />
 
-                <small className="error">{errors.email}</small>
-
-                <label>Password</label>
+                <label htmlFor="password">
+                    Password
+                </label>
 
                 <input
+                    id="password" name="password"
                     type={showPassword ? "text" : "password"}
-                    value={data.password}
-                    onChange={event => setData({
-                        ...data,
-                        password: event.target.value
-                    })}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={event => setPassword(event.target.value)}
+                    required
+                    disabled={submitting}
                 />
-
-                <small className="error">{errors.password}</small>
 
                 <label className="checkbox-label">
 
@@ -94,52 +141,37 @@ export default function Login() {
                         }
                     />
 
-                    Show Password
+                    Show password
 
                 </label>
 
-                <p className="error" role="alert">{message}</p>
+                {message && (
+                    <p className="error" role="alert">
+                        {message}
+                    </p>
+                )}
 
-                <button className="primary-button" type="submit">
-                    Login
+                <button
+                    type="submit"
+                    className="primary-button"
+                    disabled={submitting}
+                >
+                    {submitting ? "Signing in..." : "Login"}
                 </button>
 
                 <p>
-                    New student? <Link to="/register">Register</Link>
+                    New student?{" "}
+                    <Link to="/register">
+                        Create an account
+                    </Link>
                 </p>
 
                 <p>
-                    New recruiter?
-                    {" "}
-                    <Link to="/recruiter-register">Register</Link>
+                    Are you a recruiter?{" "}
+                    <Link to="/recruiter-register">
+                        Register here
+                    </Link>
                 </p>
-
-                <div className="card">
-
-                    <h3>Demo Accounts</h3>
-
-                    {["student", "recruiter", "admin"].map(role => (
-                        <button
-                            key={role}
-                            type="button"
-                            className="secondary-button"
-                            onClick={() => setData({
-                                email: `${role}@campusconnect.com`,
-                                password: "Demo@123"
-                            })}
-                        >
-                            {role.toUpperCase()}
-                        </button>
-                    ))}
-
-                    <p>Demo password: Demo@123</p>
-
-                    <small>
-                        Use fictional information only.
-                        Real authentication is not implemented.
-                    </small>
-
-                </div>
 
             </form>
 
