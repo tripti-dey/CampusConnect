@@ -1,5 +1,11 @@
-﻿import { NavLink, Link, useNavigate } from "react-router-dom";
+﻿import {
+    NavLink,
+    Link,
+    useNavigate
+} from "react-router-dom";
+
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
 
@@ -7,6 +13,7 @@ export default function Navbar() {
     const navigate = useNavigate();
 
     function handleLogout() {
+
         logout();
         navigate("/login");
     }
@@ -18,7 +25,9 @@ export default function Navbar() {
     };
 
     return (
+
         <header className="header">
+
             <div className="header-container">
 
                 <Link to="/" className="logo">
@@ -28,20 +37,34 @@ export default function Navbar() {
                 <nav className="navigation">
 
                     <NavLink to="/" end>Home</NavLink>
-                    <NavLink to="/about">About</NavLink>
-                    <NavLink to="/jobs">Jobs</NavLink>
+
+                    <NavLink to="/about">
+                        About
+                    </NavLink>
+
+                    <NavLink to="/jobs">
+                        Jobs
+                    </NavLink>
 
                     {user ? (
+
                         <>
-                            <NavLink to={dashboardRoutes[user.role]}>
+
+                            <NavLink
+                                to={dashboardRoutes[user.role]}
+                            >
                                 Dashboard
                             </NavLink>
 
                             {user.role === "STUDENT" && (
+
                                 <NavLink to="/applications">
                                     Applications
                                 </NavLink>
+
                             )}
+
+                            <NotificationBell key={user.id} />
 
                             <button
                                 className="secondary-button"
@@ -49,16 +72,29 @@ export default function Navbar() {
                             >
                                 Logout
                             </button>
+
                         </>
+
                     ) : (
+
                         <>
-                            <NavLink to="/login">Login</NavLink>
-                            <NavLink to="/register">Register</NavLink>
+
+                            <NavLink to="/login">
+                                Login
+                            </NavLink>
+
+                            <NavLink to="/register">
+                                Register
+                            </NavLink>
+
                         </>
+
                     )}
 
                 </nav>
+
             </div>
+
         </header>
     );
 }
