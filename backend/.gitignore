@@ -1,10 +1,11 @@
 node_modules/
 .env
-.env.local
+.env.*
+!.env.example
 *.log
 dist/
 coverage/
-
 /src/generated/prisma
-
 /storage/
+*.pem
+*.key
