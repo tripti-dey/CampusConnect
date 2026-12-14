@@ -1,10 +1,51 @@
-﻿import { Link } from "react-router-dom";
-import { usePlacement } from "../context/PlacementContext";
-import { isJobOpen } from "../utils/eligibility";
+﻿import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { fetchStatistics } from "../services/statisticsApi";
 
 export default function Home() {
 
-    const { jobs, applications } = usePlacement();
+    const [statistics, setStatistics] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [version, setVersion] = useState(0);
+
+    useEffect(() => {
+
+        const controller = new AbortController();
+        let active = true;
+
+        setLoading(true);
+        setError("");
+
+        fetchStatistics(controller.signal)
+            .then(data => {
+                if (active) setStatistics(data);
+            })
+            .catch(() => {
+                if (active) {
+                    setStatistics(null);
+                    setError("Unable to load placement statistics.");
+                }
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
+
+    }, [version]);
+
+    function displayCount(value) {
+
+        if (loading) return "...";
+
+        if (value == null) return "-";
+
+        return value.toLocaleString("en-IN");
+    }
 
     return (
         <>
@@ -26,6 +67,7 @@ export default function Home() {
                 </p>
 
                 <div className="form-actions">
+
                     <Link to="/jobs" className="primary-button">
                         Explore Jobs
                     </Link>
@@ -33,6 +75,7 @@ export default function Home() {
                     <Link to="/register" className="secondary-button">
                         Get Started
                     </Link>
+
                 </div>
 
             </section>
@@ -41,22 +84,45 @@ export default function Home() {
 
                 <article className="card stat-card">
                     <h3>Active Opportunities</h3>
-                    <strong>{jobs.filter(isJobOpen).length}</strong>
+                    <strong>
+                        {displayCount(statistics?.activeOpportunities)}
+                    </strong>
                 </article>
 
                 <article className="card stat-card">
                     <h3>Recruiting Companies</h3>
                     <strong>
-                        {new Set(jobs.map(job => job.company)).size}
+                        {displayCount(statistics?.recruitingCompanies)}
                     </strong>
                 </article>
 
                 <article className="card stat-card">
                     <h3>Total Applications</h3>
-                    <strong>{applications.length}</strong>
+                    <strong>
+                        {displayCount(statistics?.totalApplications)}
+                    </strong>
                 </article>
 
             </section>
+
+            {error && (
+                <div className="card">
+
+                    <p className="error" role="alert">
+                        {error}
+                    </p>
+
+                    <button
+                        className="secondary-button"
+                        onClick={() =>
+                            setVersion(previous => previous + 1)
+                        }
+                    >
+                        Retry
+                    </button>
+
+                </div>
+            )}
 
             <section className="section">
 
@@ -106,4 +172,3 @@ export default function Home() {
         </>
     );
 }
-

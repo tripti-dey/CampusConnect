@@ -1,3 +1,5 @@
+﻿import statisticsRoutes from "./statistics.routes.js";
+
 import resumeRoutes from "./resume.routes.js";
 import notificationRoutes from "./notification.routes.js";
 import roundRoutes from "./round.routes.js";
@@ -15,6 +17,10 @@ import applicationRoutes from "./application.routes.js";
 import announcementRoutes from "./announcement.routes.js";
 
 const router = Router();
+
+router.use("/statistics", statisticsRoutes);
+
+
 
 router.use("/health", healthRoutes);
 router.use("/jobs", jobRoutes);
@@ -34,3 +40,5 @@ router.use("/notifications", notificationRoutes);
 router.use("/resumes", resumeRoutes);
 
 export default router;
+
+
