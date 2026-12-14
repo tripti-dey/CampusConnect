@@ -1,4 +1,5 @@
-﻿import RoundManager from "./RoundManager";
+﻿import ApplicantResume from "./ApplicantResume";
+import RoundManager from "./RoundManager";
 import { useEffect, useState, useRef } from "react";
 
 import Loading from "./Loading";
@@ -539,12 +540,7 @@ export default function ApplicantManager({
                                                 {student.linkedin || "Not provided"}
                                             </p>
 
-                                            <p>
-                                                <strong>Resume:</strong>{" "}
-                                                {student.resumeUrl
-                                                    ? "Uploaded"
-                                                    : "Not uploaded"}
-                                            </p>
+                                            <ApplicantResume key={student.id} student={student} />
 
                                         </div>
 
@@ -613,4 +609,5 @@ export default function ApplicantManager({
         </section>
     );
 }
+
 

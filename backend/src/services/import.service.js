@@ -373,6 +373,8 @@ export async function importStudentFile(file) {
                 ...data,
                 password: temporaryPassword,
                 confirmPassword: temporaryPassword
+            }, {
+                mustChangePassword: true
             });
 
             result.successful++;

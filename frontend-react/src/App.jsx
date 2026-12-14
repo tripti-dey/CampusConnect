@@ -1,5 +1,11 @@
-import PlacementDrives from "./pages/PlacementDrives";
-import { Routes, Route } from "react-router-dom";
+import {
+    Routes,
+    Route,
+    Navigate,
+    useLocation
+} from "react-router-dom";
+
+import { useAuth } from "./context/AuthContext";
 
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -10,34 +16,37 @@ import Jobs from "./pages/Jobs";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import RecruiterRegister from "./pages/RecruiterRegister";
+
 import StudentDashboard from "./pages/StudentDashboard";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+
 import Applications from "./pages/Applications";
+import PlacementDrives from "./pages/PlacementDrives";
+
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import ChangePassword from "./pages/ChangePassword";
+
 import NotFound from "./pages/NotFound";
 
 import "./App.css";
 
 export default function App() {
+    const { user } = useAuth();
+    const location = useLocation();
+
+    if (
+        user?.mustChangePassword &&
+        location.pathname !== "/change-password"
+    ) {
+        return <Navigate to="/change-password" replace />;
+    }
+
     return (
         <Routes>
 
             <Route element={<Layout />}>
-
-                <Route element={
-                    <ProtectedRoute roles={[
-                        "STUDENT",
-                        "RECRUITER",
-                        "ADMIN"
-                    ]} />
-                }>
-
-                    <Route
-                        path="placement-drives"
-                        element={<PlacementDrives />}
-                    />
-
-                </Route>
 
                 <Route index element={<Home />} />
 
@@ -53,6 +62,36 @@ export default function App() {
                     path="recruiter-register"
                     element={<RecruiterRegister />}
                 />
+
+                <Route
+                    path="forgot-password"
+                    element={<ForgotPassword />}
+                />
+
+                <Route
+                    path="reset-password"
+                    element={<ResetPassword />}
+                />
+
+                <Route
+                    path="change-password"
+                    element={<ChangePassword />}
+                />
+
+                <Route element={
+                    <ProtectedRoute roles={[
+                        "STUDENT",
+                        "RECRUITER",
+                        "ADMIN"
+                    ]} />
+                }>
+
+                    <Route
+                        path="placement-drives"
+                        element={<PlacementDrives />}
+                    />
+
+                </Route>
 
                 <Route element={
                     <ProtectedRoute roles={["STUDENT"]} />

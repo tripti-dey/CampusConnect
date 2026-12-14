@@ -30,6 +30,7 @@ export function formatUser(user) {
         phone: user.phone,
         role: user.role,
         accountStatus: user.accountStatus,
+        mustChangePassword: user.mustChangePassword,
         createdAt: user.createdAt
     };
 
@@ -84,7 +85,7 @@ export async function findUserById(id) {
     });
 }
 
-export async function registerStudent(data) {
+export async function registerStudent(data, options = {}) {
     const passwordHash = await hashPassword(data.password);
 
     try {
@@ -96,6 +97,7 @@ export async function registerStudent(data) {
                 passwordHash,
                 role: "STUDENT",
                 accountStatus: "ACTIVE",
+                mustChangePassword: options.mustChangePassword === true,
 
                 student: {
                     create: {

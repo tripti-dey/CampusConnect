@@ -9,7 +9,9 @@ if (!secret || Buffer.byteLength(secret) < 32) {
 
 export function generateToken(user) {
     return jwt.sign(
-        {},
+        {
+            tokenVersion: user.tokenVersion
+        },
         secret,
         {
             subject: String(user.id),

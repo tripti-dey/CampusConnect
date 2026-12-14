@@ -6,9 +6,13 @@ import {
     formatUser
 } from "../services/auth.service.js";
 
-export async function authenticate(req, res, next) {
+async function authenticateInternal(
+    req,
+    res,
+    next,
+    allowPasswordChange
+) {
     const authorization = req.headers.authorization;
-
     const match = authorization?.match(/^Bearer\s+(\S+)$/i);
 
     if (!match) {
@@ -32,7 +36,11 @@ export async function authenticate(req, res, next) {
     try {
         const id = Number(payload.sub);
 
-        if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) {
+        if (
+            !Number.isSafeInteger(id) ||
+            id <= 0 ||
+            id > 2147483647
+        ) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid token identity"
@@ -48,6 +56,16 @@ export async function authenticate(req, res, next) {
             });
         }
 
+        if (
+            !Number.isInteger(payload.tokenVersion) ||
+            payload.tokenVersion !== user.tokenVersion
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Session expired. Please log in again."
+            });
+        }
+
         if (!isAccountAllowed(user)) {
             return res.status(403).json({
                 success: false,
@@ -55,11 +73,27 @@ export async function authenticate(req, res, next) {
             });
         }
 
+        if (user.mustChangePassword && !allowPasswordChange) {
+            return res.status(403).json({
+                success: false,
+                code: "PASSWORD_CHANGE_REQUIRED",
+                message: "Change your temporary password first"
+            });
+        }
+
         req.user = formatUser(user);
+        req.authVersion = payload.tokenVersion;
 
         next();
-
     } catch (error) {
         next(error);
     }
+}
+
+export function authenticate(req, res, next) {
+    return authenticateInternal(req, res, next, false);
+}
+
+export function authenticatePasswordManagement(req, res, next) {
+    return authenticateInternal(req, res, next, true);
 }

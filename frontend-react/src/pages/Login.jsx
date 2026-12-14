@@ -1,9 +1,10 @@
+import "../password.css";
 import { useState } from "react";
 
 import {
     Link,
     Navigate,
-    useNavigate
+    useNavigate, useLocation
 } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
@@ -21,6 +22,7 @@ export default function Login() {
     const { login, user, authLoading } = useAuth();
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -67,7 +69,7 @@ export default function Login() {
             }
 
             navigate(
-                dashboardRoutes[result.user.role] || "/",
+                result.user.mustChangePassword ? "/change-password" : (dashboardRoutes[result.user.role] || "/"),
                 { replace: true }
             );
 
@@ -83,7 +85,7 @@ export default function Login() {
     if (user) {
         return (
             <Navigate
-                to={dashboardRoutes[user.role] || "/"}
+                to={user.mustChangePassword ? "/change-password" : (dashboardRoutes[user.role] || "/")}
                 replace
             />
         );
@@ -144,6 +146,19 @@ export default function Login() {
                     Show password
 
                 </label>
+
+                <Link
+                    to="/forgot-password"
+                    className="forgot-password-link"
+                >
+                    Forgot Password?
+                </Link>
+
+                {location.state?.message && !message && (
+                    <p className="password-success" role="status">
+                        {location.state.message}
+                    </p>
+                )}
 
                 {message && (
                     <p className="error" role="alert">

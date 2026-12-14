@@ -1,3 +1,4 @@
+﻿import ResumeManager from "../components/ResumeManager";
 import { useStudentActivity } from "../context/StudentActivityContext";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -293,6 +294,8 @@ export default function StudentDashboard() {
 
             </article>
 
+            <ResumeManager key={user.id} />
+
             <h2>Saved Jobs</h2>
 
             {activityLoading ? (
@@ -433,3 +436,4 @@ export default function StudentDashboard() {
         </section>
     );
 }
+
