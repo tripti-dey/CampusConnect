@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import { randomBytes, createHash } from "node:crypto";
 
 import prisma from "../config/database.js";
@@ -29,7 +30,7 @@ export async function forgotPassword(email) {
     const token = randomBytes(32).toString("hex");
     const tokenHash = hashToken(token);
 
-    const recipient = await prisma.$transaction(async tx => {
+    const recipient = await safeTransaction(async tx => {
         const user = await tx.user.findUnique({
             where: { email }
         });
@@ -61,8 +62,6 @@ export async function forgotPassword(email) {
         });
 
         return user.email;
-    }, {
-        isolationLevel: "Serializable"
     });
 
     if (recipient) {
@@ -104,7 +103,7 @@ export async function resetPassword(token, newPassword) {
 
     const passwordHash = await hashPassword(newPassword);
 
-    await prisma.$transaction(async tx => {
+    await safeTransaction(async tx => {
         const now = new Date();
 
         const consumed = await tx.passwordResetToken.updateMany({
@@ -191,7 +190,7 @@ export async function changePassword(
 
     const passwordHash = await hashPassword(newPassword);
 
-    await prisma.$transaction(async tx => {
+    await safeTransaction(async tx => {
         const updated = await tx.user.updateMany({
             where: {
                 id: userId,

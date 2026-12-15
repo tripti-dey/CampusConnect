@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import { calculateJobStatistics } from "../utils/jobStatistics.js";
 import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import { getJobReopeningError } from "../utils/jobReopening.js";
@@ -108,10 +109,22 @@ async function getOwnedJob(recruiter, jobId) {
 }
 
 export async function createJob(recruiter, data) {
+    return safeTransaction(async tx => {
 
     const jobData = prepareJobData(data);
 
-    const job = await prisma.job.create({
+        const currentRecruiter = await tx.recruiter.findUnique({
+            where: { id: recruiter.recruiterId },
+            include: { user: true }
+        });
+
+        if (!currentRecruiter ||
+            currentRecruiter.user.accountStatus !== "APPROVED" ||
+            currentRecruiter.companyId !== recruiter.companyId) {
+            fail("Recruiter account is unavailable", 403);
+        }
+
+    const job = await tx.job.create({
         data: {
             ...jobData,
             recruiterId: recruiter.recruiterId,
@@ -125,6 +138,8 @@ export async function createJob(recruiter, data) {
     });
 
     return formatJob(job);
+
+    });
 }
 
 export async function getRecruiterJobs(recruiter) {
@@ -155,7 +170,7 @@ export async function updateJob(recruiter, jobId, data) {
     const jobData = prepareJobData(data);
 
     try {
-        return await prisma.$transaction(async tx => {
+        return await safeTransaction(async tx => {
 
             const existing = await tx.job.findUnique({
                 where: { id: jobId }
@@ -201,8 +216,6 @@ export async function updateJob(recruiter, jobId, data) {
 
             return formatJob(job);
 
-        }, {
-            isolationLevel: "Serializable"
         });
 
     } catch (error) {
@@ -221,7 +234,7 @@ export async function changeJobStatus(
     status
 ) {
     try {
-        return await prisma.$transaction(async tx => {
+        return await safeTransaction(async tx => {
 
             const existing = await tx.job.findUnique({
                 where: { id: jobId },
@@ -264,8 +277,6 @@ export async function changeJobStatus(
 
             return formatJob(job);
 
-        }, {
-            isolationLevel: "Serializable"
         });
 
     } catch (error) {

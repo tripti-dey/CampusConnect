@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import { calculateJobStatistics } from "../utils/jobStatistics.js";
 import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import { getJobReopeningError } from "../utils/jobReopening.js";
@@ -156,7 +157,7 @@ export async function editStudent(userId, data) {
 
     try {
 
-        await prisma.$transaction(async tx => {
+        await safeTransaction(async tx => {
 
             if (Object.keys(userData).length) {
                 await tx.user.update({
@@ -186,17 +187,23 @@ export async function editStudent(userId, data) {
 }
 
 export async function changeStudentStatus(userId, status) {
+    return safeTransaction(async tx => {
 
-    await getStudent(userId);
+    const existing = await tx.user.findUnique({ where: { id: userId }, include: { student: true } });
+        if (!existing || existing.role !== "STUDENT" || !existing.student) {
+            fail("Student not found", 404);
+        }
 
-    await prisma.user.update({
+    await tx.user.update({
         where: { id: userId },
         data: {
             accountStatus: status
         }
     });
 
-    return getStudent(userId);
+    return formatUser(await tx.user.findUnique({ where: { id: userId }, include: { student: true } }));
+
+    });
 }
 
 export async function listRecruiters(filters = {}) {
@@ -314,7 +321,7 @@ export async function listJobs(filters = {}) {
 export async function adminChangeJobStatus(jobId, status) {
 
     try {
-        return await prisma.$transaction(async tx => {
+        return await safeTransaction(async tx => {
 
             const existing = await tx.job.findUnique({
                 where: { id: jobId },
@@ -359,8 +366,6 @@ export async function adminChangeJobStatus(jobId, status) {
 
             return formatJob(job);
 
-        }, {
-            isolationLevel: "Serializable"
         });
 
     } catch (error) {

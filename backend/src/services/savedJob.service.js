@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import prisma from "../config/database.js";
 
 import {
@@ -15,8 +16,9 @@ function fail(message, statusCode) {
 }
 
 export async function saveJob(student, jobId) {
+    return safeTransaction(async tx => {
 
-    const job = await prisma.job.findUnique({
+    const job = await tx.job.findUnique({
         where: { id: jobId },
         include: {
             placementDrive: true,
@@ -40,7 +42,7 @@ export async function saveJob(student, jobId) {
     }
 
     try {
-        return await prisma.savedJob.create({
+        return await tx.savedJob.create({
             data: {
                 studentId: student.studentId,
                 jobId
@@ -54,6 +56,8 @@ export async function saveJob(student, jobId) {
 
         throw error;
     }
+
+    });
 }
 
 export async function getSavedJobs(student) {

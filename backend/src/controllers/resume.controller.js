@@ -5,6 +5,40 @@
     getResumeFile
 } from "../services/resume.service.js";
 
+export function sendResumeResponse(
+    res,
+    resume,
+    download = false
+) {
+    res.setHeader(
+        "Cache-Control",
+        "private, no-store"
+    );
+
+    res.setHeader(
+        "X-Content-Type-Options",
+        "nosniff"
+    );
+
+    if (download) {
+        res.attachment(
+            resume.originalName || "resume.pdf"
+        );
+    } else {
+        res.setHeader(
+            "Content-Disposition",
+            "inline"
+        );
+    }
+
+    res.setHeader(
+        "Content-Type",
+        "application/pdf"
+    );
+
+    return res.send(resume.buffer);
+}
+
 export async function getMyResume(req, res, next) {
     try {
         const resume = await getResume(
@@ -59,27 +93,10 @@ export async function previewMyResume(req, res, next) {
             req.user.studentId
         );
 
-        res.setHeader("Content-Type", "application/pdf");
-
-        res.setHeader(
-            "Content-Disposition",
-            "inline"
+        return sendResumeResponse(
+            res,
+            resume
         );
-
-        res.setHeader(
-            "Cache-Control",
-            "private, no-store"
-        );
-
-        res.setHeader(
-            "X-Content-Type-Options",
-            "nosniff"
-        );
-
-        res.sendFile(resume.filePath, (error) => {
-            if (error) next(error);
-        });
-
     } catch (error) {
         next(error);
     }
@@ -91,19 +108,11 @@ export async function downloadMyResume(req, res, next) {
             req.user.studentId
         );
 
-        res.setHeader(
-            "Cache-Control",
-            "private, no-store"
+        return sendResumeResponse(
+            res,
+            resume,
+            true
         );
-
-        res.download(
-            resume.filePath,
-            resume.originalName || "resume.pdf",
-            (error) => {
-                if (error) next(error);
-            }
-        );
-
     } catch (error) {
         next(error);
     }

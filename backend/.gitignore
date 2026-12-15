@@ -9,3 +9,12 @@ coverage/
 /storage/
 *.pem
 *.key
+
+/.agents/
+/.claude/
+/.windsurf/
+/Batch*.txt
+/batch*-backup-*/
+/prisma7.config.ts
+/skills-lock.json
+/prisma/seed-cloud.js

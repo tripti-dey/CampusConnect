@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import prisma from "../config/database.js";
 import {
     paginate,
@@ -168,6 +169,7 @@ function checkEditable(drive) {
 }
 
 export async function createDrive(body) {
+    return safeTransaction(async tx => {
     const data = prepareData(body, [
         "companyId",
         ...editableFields
@@ -179,7 +181,7 @@ export async function createDrive(body) {
         fail("Drive date must be in the future");
     }
 
-    const company = await prisma.company.findUnique({
+    const company = await tx.company.findUnique({
         where: {
             id: data.companyId
         }
@@ -189,12 +191,14 @@ export async function createDrive(body) {
         fail("Company not found", 404);
     }
 
-    const drive = await prisma.placementDrive.create({
+    const drive = await tx.placementDrive.create({
         data,
         include: includeDrive
     });
 
     return formatDrive(drive);
+
+    });
 }
 
 export async function listDrives(user, query) {
@@ -299,7 +303,7 @@ export async function getDrive(id, user) {
 export async function updateDrive(id, body) {
     const data = prepareData(body, editableFields);
 
-    return prisma.$transaction(async tx => {
+    return safeTransaction(async tx => {
         const existing = await findDrive(id, tx);
 
         checkEditable(existing);
@@ -323,8 +327,6 @@ export async function updateDrive(id, body) {
         });
 
         return formatDrive(updated);
-    }, {
-        isolationLevel: "Serializable"
     });
 }
 
@@ -336,7 +338,7 @@ export async function changeDriveStatus(id, status) {
         CANCELLED: []
     };
 
-    return prisma.$transaction(async tx => {
+    return safeTransaction(async tx => {
         const drive = await findDrive(id, tx);
 
         if (drive.status === status) {
@@ -376,13 +378,11 @@ export async function changeDriveStatus(id, status) {
         });
 
         return formatDrive(updated);
-    }, {
-        isolationLevel: "Serializable"
     });
 }
 
 export async function attachJob(id, jobId) {
-    return prisma.$transaction(async tx => {
+    return safeTransaction(async tx => {
         const drive = await findDrive(id, tx);
 
         if (drive.status !== "UPCOMING") {
@@ -427,13 +427,11 @@ export async function attachJob(id, jobId) {
         return formatDrive(
             await findDrive(id, tx)
         );
-    }, {
-        isolationLevel: "Serializable"
     });
 }
 
 export async function detachJob(id, jobId) {
-    return prisma.$transaction(async tx => {
+    return safeTransaction(async tx => {
         const drive = await findDrive(id, tx);
 
         if (drive.status !== "UPCOMING") {
@@ -466,7 +464,5 @@ export async function detachJob(id, jobId) {
         return formatDrive(
             await findDrive(id, tx)
         );
-    }, {
-        isolationLevel: "Serializable"
     });
 }

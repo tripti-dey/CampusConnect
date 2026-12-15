@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import prisma from "../config/database.js";
 
 const indiaDateFormatter = new Intl.DateTimeFormat(
@@ -49,7 +50,7 @@ export async function expireOverdueJobs(
 
     const cutoff = getExpirationCutoff(now);
 
-    const result = await prisma.job.updateMany({
+    const result = await safeTransaction(async tx => tx.job.updateMany({
         where: {
             status: "ACTIVE",
             deadline: {
@@ -59,7 +60,7 @@ export async function expireOverdueJobs(
         data: {
             status: "EXPIRED"
         }
-    });
+    }));
 
     return {
         expiredCount: result.count,

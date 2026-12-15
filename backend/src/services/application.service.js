@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import { createNotification } from "./notification.service.js";
 import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import { getDriveRegistrationError } from "../utils/driveEligibility.js";
@@ -56,7 +57,7 @@ export async function applyForJob(student, jobId) {
 
     try {
 
-        const application = await prisma.$transaction(
+        const application = await safeTransaction(
             async tx => {
 
                 const job = await tx.job.findUnique({
@@ -148,11 +149,7 @@ export async function applyForJob(student, jobId) {
                     },
                     include: applicationInclude
                 });
-            },
-            {
-                isolationLevel: "Serializable"
-            }
-        );
+            });
 
         return formatApplication(application);
 
@@ -190,9 +187,10 @@ export async function withdrawApplication(
     student,
     applicationId
 ) {
+    return safeTransaction(async tx => {
 
     const application =
-        await prisma.application.findUnique({
+        await tx.application.findUnique({
             where: {
                 id: applicationId
             }
@@ -213,7 +211,7 @@ export async function withdrawApplication(
         );
     }
 
-    const result = await prisma.application.updateMany({
+    const result = await tx.application.updateMany({
         where: {
             id: applicationId,
             studentId: student.studentId,
@@ -229,7 +227,7 @@ export async function withdrawApplication(
     }
 
     const updated =
-        await prisma.application.findUnique({
+        await tx.application.findUnique({
             where: {
                 id: applicationId
             },
@@ -237,6 +235,8 @@ export async function withdrawApplication(
         });
 
     return formatApplication(updated);
+
+    });
 }
 
 export async function updateApplicationStatus(
@@ -245,7 +245,7 @@ export async function updateApplicationStatus(
     newStatus
 ) {
     try {
-        const updated = await prisma.$transaction(
+        const updated = await safeTransaction(
             async tx => {
                 const application =
                     await tx.application.findUnique({
@@ -424,11 +424,7 @@ export async function updateApplicationStatus(
                     },
                     include: applicationInclude
                 });
-            },
-            {
-                isolationLevel: "Serializable"
-            }
-        );
+            });
 
         return formatApplication(updated);
 

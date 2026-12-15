@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import prisma from "../config/database.js";
 
 const ROUND_FIELDS = [
@@ -35,9 +36,7 @@ function fail(message, statusCode = 400) {
 
 async function transaction(callback) {
     try {
-        return await prisma.$transaction(callback, {
-            isolationLevel: "Serializable"
-        });
+        return await safeTransaction(callback);
     } catch (error) {
         if (error.code === "P2002") {
             fail("Round number already exists for this job", 409);
@@ -433,9 +432,7 @@ export async function deleteRound(roundId, user) {
 
 async function candidateTransaction(callback) {
     try {
-        return await prisma.$transaction(callback, {
-            isolationLevel: "Serializable"
-        });
+        return await safeTransaction(callback);
     } catch (error) {
         if (error.code === "P2002") {
             fail("Candidate is already assigned to this round", 409);

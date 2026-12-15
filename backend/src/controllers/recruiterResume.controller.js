@@ -2,8 +2,11 @@
     getAuthorizedResumeFile
 } from "../services/resume.service.js";
 
-export async function accessStudentResume(req, res, next) {
+import {
+    sendResumeResponse
+} from "./resume.controller.js";
 
+export async function accessStudentResume(req, res, next) {
     try {
         const studentId = Number(req.params.studentId);
 
@@ -23,40 +26,11 @@ export async function accessStudentResume(req, res, next) {
             studentId
         );
 
-        res.setHeader(
-            "Cache-Control",
-            "private, no-store"
+        return sendResumeResponse(
+            res,
+            resume,
+            req.query.download === "true"
         );
-
-        res.setHeader(
-            "X-Content-Type-Options",
-            "nosniff"
-        );
-
-        res.setHeader(
-            "Content-Type",
-            "application/pdf"
-        );
-
-        if (req.query.download === "true") {
-
-            return res.download(
-                resume.filePath,
-                resume.originalName || "resume.pdf",
-                (error) => {
-                    if (error) next(error);
-                }
-            );
-        }
-
-        res.setHeader(
-            "Content-Disposition",
-            "inline"
-        );
-
-        res.sendFile(resume.filePath, (error) => {
-            if (error) next(error);
-        });
 
     } catch (error) {
         next(error);

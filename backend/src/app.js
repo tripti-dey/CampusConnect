@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import helmet from "helmet";
 import express from "express";
 import cors from "cors";
@@ -13,6 +13,10 @@ import { errorHandler } from "./middleware/error.middleware.js";
 const app = express();
 
 const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction) {
+    app.set("trust proxy", 1);
+}
 
 const allowedOrigins = new Set(
     (process.env.CORS_ORIGINS || "")
@@ -115,6 +119,17 @@ app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
         message: "Welcome to CampusConnect API"
+    });
+
+});
+
+app.get("/health", (req, res) => {
+
+    res.setHeader("Cache-Control", "no-store");
+
+    res.status(200).json({
+        success: true,
+        status: "healthy"
     });
 
 });

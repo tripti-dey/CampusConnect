@@ -1,25 +1,12 @@
-﻿import "dotenv/config";
-import fs from "node:fs/promises";
-import path from "node:path";
+﻿import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { fileURLToPath } from "node:url";
 import prisma from "../config/database.js";
 
-const databaseName = decodeURIComponent(
-    new URL(process.env.DATABASE_URL).pathname.slice(1)
-);
-
-const storageFolder =
-    databaseName === "campusconnect_test"
-        ? "test-resumes"
-        : "resumes";
-
-const STORAGE_DIR = fileURLToPath(
-    new URL(
-        "../../storage/" + storageFolder + "/",
-        import.meta.url
-    )
-);
+import {
+    uploadResumeFile,
+    readResumeFile,
+    removeResumeFile
+} from "./resumeStorage.service.js";
 
 function createError(message, statusCode) {
     const error = new Error(message);
@@ -37,26 +24,13 @@ function formatResume(student) {
     };
 }
 
-function getFilePath(fileName) {
-    if (
-        !fileName ||
-        !/^[a-f0-9-]{36}\.pdf$/i.test(fileName)
-    ) {
-        throw createError("Invalid stored filename", 500);
-    }
-
-    return path.join(STORAGE_DIR, fileName);
-}
-
 async function removeFile(fileName) {
     if (!fileName) return;
 
     try {
-        await fs.unlink(getFilePath(fileName));
-    } catch (error) {
-        if (error.code !== "ENOENT") {
-            console.error("Resume cleanup failed:", error);
-        }
+        await removeResumeFile(fileName);
+    } catch {
+        console.error("Resume cleanup failed:", fileName);
     }
 }
 
@@ -93,24 +67,16 @@ export async function saveResume(studentId, file) {
         throw createError("Invalid resume filename", 400);
     }
 
-    await fs.mkdir(STORAGE_DIR, {
-        recursive: true
-    });
-
     const fileName = randomUUID() + ".pdf";
 
-    await fs.writeFile(
-        getFilePath(fileName),
-        file.buffer,
-        { flag: "wx" }
-    );
+    await uploadResumeFile(fileName, file.buffer);
 
     const resumeData = {
         resumeUrl:
             "/api/resumes/students/" + studentId + "/file",
         resumeFileName: fileName,
         resumeOriginalName: originalName,
-        resumeSize: file.size,
+        resumeSize: file.buffer.length,
         resumeUploadedAt: new Date()
     };
 
@@ -129,9 +95,22 @@ export async function saveResume(studentId, file) {
                 409
             );
         }
-
     } catch (error) {
-        await removeFile(fileName);
+        // Avoid deleting a successfully committed upload
+        // if the database response was interrupted.
+        try {
+            const current = await findStudent(studentId);
+
+            if (current.resumeFileName !== fileName) {
+                await removeFile(fileName);
+            }
+        } catch {
+            console.error(
+                "Resume reconciliation required:",
+                fileName
+            );
+        }
+
         throw error;
     }
 
@@ -186,26 +165,17 @@ export async function getResumeFile(studentId) {
         throw createError("Resume not found", 404);
     }
 
-    const filePath = getFilePath(student.resumeFileName);
-
-    try {
-        await fs.access(filePath);
-    } catch (error) {
-        if (error.code === "ENOENT") {
-            throw createError("Resume file not found", 404);
-        }
-
-        throw error;
-    }
+    const buffer = await readResumeFile(
+        student.resumeFileName
+    );
 
     return {
-        filePath,
+        buffer,
         originalName: student.resumeOriginalName
     };
 }
 
 export async function getAuthorizedResumeFile(user, studentId) {
-
     if (user.role === "STUDENT") {
 
         if (user.studentId !== studentId) {
@@ -216,17 +186,14 @@ export async function getAuthorizedResumeFile(user, studentId) {
 
         const application = await prisma.application.findFirst({
             where: {
-                studentId: studentId,
-
+                studentId,
                 status: {
                     not: "WITHDRAWN"
                 },
-
                 job: {
                     recruiterId: user.recruiterId
                 }
             },
-
             select: {
                 id: true
             }

@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import prisma from "../config/database.js";
 
 import {
@@ -132,7 +133,7 @@ export async function registerRecruiter(data) {
     const passwordHash = await hashPassword(data.password);
 
     try {
-        const user = await prisma.$transaction(async tx => {
+        const user = await safeTransaction(async tx => {
             const company = await tx.company.upsert({
                 where: {
                     name: data.companyName
@@ -213,6 +214,7 @@ export async function loginUser(email, password) {
 }
 
 export async function updateRecruiterStatus(id, status) {
+    return safeTransaction(async tx => {
     const allowedStatuses = [
         "APPROVED",
         "REJECTED",
@@ -223,7 +225,7 @@ export async function updateRecruiterStatus(id, status) {
         fail("Invalid recruiter status", 400);
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await tx.user.findUnique({
         where: { id }
     });
 
@@ -242,7 +244,7 @@ export async function updateRecruiterStatus(id, status) {
         fail("Invalid account status transition", 409);
     }
 
-    const result = await prisma.user.updateMany({
+    const result = await tx.user.updateMany({
         where: {
             id,
             role: "RECRUITER",
@@ -257,5 +259,7 @@ export async function updateRecruiterStatus(id, status) {
         fail("Account status changed. Please retry.", 409);
     }
 
-    return formatUser(await findUserById(id));
+    return formatUser(await tx.user.findUnique({ where: { id }, include: userInclude }));
+
+    });
 }

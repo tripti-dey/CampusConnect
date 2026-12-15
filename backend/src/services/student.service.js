@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import prisma from "../config/database.js";
 
@@ -90,7 +91,7 @@ export async function updateStudentProfile(userId, data) {
         studentData.linkedin = data.linkedin || null;
     }
 
-    await prisma.$transaction(async tx => {
+    await safeTransaction(async tx => {
 
         if (Object.keys(userData).length) {
             await tx.user.update({

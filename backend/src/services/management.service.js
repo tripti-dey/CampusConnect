@@ -1,3 +1,4 @@
+import { safeTransaction } from "../utils/transaction.js";
 import { getExpirationCutoff } from "./jobExpiration.service.js";
 import { getEffectiveJobStatus } from "../utils/eligibility.js";
 import prisma from "../config/database.js";
@@ -369,7 +370,7 @@ export async function editRecruiter(id, data) {
 
     const { designation, ...userData } = input;
 
-    await prisma.$transaction(async tx => {
+    await safeTransaction(async tx => {
 
         if (Object.keys(userData).length) {
             await tx.user.update({
@@ -393,7 +394,7 @@ export async function archiveRecruiter(id) {
 
     await getRecruiter(id);
 
-    await prisma.$transaction(async tx => {
+    await safeTransaction(async tx => {
 
         await tx.user.update({
             where: { id },
@@ -408,8 +409,6 @@ export async function archiveRecruiter(id) {
             data: { status: "CLOSED" }
         });
 
-    }, {
-        isolationLevel: "Serializable"
     });
 
     return getRecruiter(id);
@@ -519,8 +518,12 @@ export async function editCompany(id, data) {
 }
 
 export async function deleteCompany(id) {
+    return safeTransaction(async tx => {
 
-    const company = await getCompany(id);
+    const company = await tx.company.findUnique({ where: { id }, include: companyInclude });
+        if (!company) {
+            fail("Company not found", 404);
+        }
 
     if (company._count.recruiters ||
         company._count.jobs ||
@@ -532,7 +535,7 @@ export async function deleteCompany(id) {
     }
 
     try {
-        await prisma.company.delete({
+        await tx.company.delete({
             where: { id }
         });
     } catch (error) {
@@ -549,6 +552,8 @@ export async function deleteCompany(id) {
     }
 
     return { id };
+
+    });
 }
 
 // ==========================================
@@ -709,7 +714,7 @@ export async function editJob(id, data) {
         input.vacancies = Number(input.vacancies);
     }
 
-    await prisma.$transaction(async tx => {
+    await safeTransaction(async tx => {
 
         const existing = await tx.job.findUnique({
             where: { id }
@@ -745,8 +750,6 @@ export async function editJob(id, data) {
             data: input
         });
 
-    }, {
-        isolationLevel: "Serializable"
     });
 
     return getJob(id);

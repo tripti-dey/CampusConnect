@@ -316,3 +316,7 @@ model PasswordResetToken {
   @@index([userId, expiresAt])
   @@index([expiresAt])
 }
+
+model TransactionLock {
+  id Int @id
+}
