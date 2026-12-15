@@ -173,6 +173,12 @@ export async function registerRecruiter(data) {
 
     } catch (error) {
         if (error.code === "P2002") {
+            console.error("Recruiter registration conflict:", {
+                code: error.code,
+                target: error.meta?.target,
+                modelName: error.meta?.modelName
+            });
+
             fail("Registration conflicts with an existing account or company", 409);
         }
 
