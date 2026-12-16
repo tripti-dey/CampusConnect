@@ -832,3 +832,134 @@ small.error {
     }
 }
 
+
+/* =========================================
+   BATCH 23A.4 - MOBILE RESPONSIVENESS
+========================================= */
+
+#root {
+    width: 100%;
+    min-width: 0;
+}
+
+.header-container,
+.main-container,
+.hero,
+.stats-grid,
+.features-grid {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+
+    .main-container {
+        width: 100%;
+        padding: 16px 12px 30px;
+    }
+
+    .header-container {
+        width: 100%;
+        padding: 14px 12px;
+    }
+
+    .navigation {
+        width: 100%;
+        justify-content: center;
+        gap: 10px 14px;
+    }
+
+    .logo {
+        font-size: 24px;
+    }
+
+    .hero {
+        width: 100%;
+        min-height: 340px;
+        padding: 35px 16px;
+    }
+
+    .hero h1 {
+        width: 100%;
+        font-size: clamp(24px, 7vw, 34px);
+        letter-spacing: -0.8px;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-label {
+        max-width: 100%;
+        font-size: 10px;
+        letter-spacing: 1px;
+        padding: 7px 12px;
+    }
+
+    .hero p {
+        width: 100%;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .hero .form-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .hero .form-actions > a {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .stats-grid,
+    .features-grid,
+    .jobs-grid,
+    .profile-grid,
+    .form-grid,
+    .filters {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .stat-card {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .stat-card strong {
+        font-size: 30px;
+    }
+
+    .section > h2 {
+        font-size: 22px;
+        overflow-wrap: anywhere;
+    }
+
+    .features-grid .card {
+        padding: 20px;
+    }
+
+    .form-container,
+    .registration-container {
+        min-width: 0;
+        max-width: 100%;
+        padding: 20px;
+    }
+
+    input,
+    select,
+    textarea {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    .table-container {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .footer-links {
+        gap: 12px;
+    }
+}
+
