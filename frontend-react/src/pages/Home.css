@@ -1,0 +1,40 @@
+﻿.statistics-skeleton {
+    display: inline-block;
+    width: 90px;
+    max-width: 100%;
+    height: 32px;
+    border-radius: 6px;
+
+    background: linear-gradient(
+        90deg,
+        rgba(128, 128, 128, 0.12) 25%,
+        rgba(128, 128, 128, 0.28) 50%,
+        rgba(128, 128, 128, 0.12) 75%
+    );
+
+    background-size: 200% 100%;
+    animation: statistics-loading 1.5s ease-in-out infinite;
+}
+
+@keyframes statistics-loading {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.statistics-status {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.7;
+    margin: 12px 0 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .statistics-skeleton {
+        animation: none;
+    }
+}
