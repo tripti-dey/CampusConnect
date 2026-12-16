@@ -1,0 +1,81 @@
+.student-profile-editor {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border, #d1d5db);
+}
+
+.student-profile-editor form {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.profile-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.profile-edit-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.profile-edit-grid input,
+.profile-edit-grid textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--border, #d1d5db);
+    border-radius: 8px;
+    background: var(--surface, transparent);
+    color: inherit;
+    font: inherit;
+}
+
+.profile-edit-grid textarea {
+    resize: vertical;
+}
+
+.profile-full-width {
+    grid-column: 1 / -1;
+}
+
+.profile-note,
+.profile-edit-grid small {
+    opacity: 0.75;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.profile-success {
+    color: #15803d;
+    background: #dcfce7;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.profile-error {
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+
+    .profile-edit-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-edit-grid input,
+    .profile-edit-grid textarea {
+        font-size: 16px;
+    }
+}

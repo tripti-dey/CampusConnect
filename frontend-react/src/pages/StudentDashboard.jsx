@@ -1,4 +1,5 @@
-﻿import ResumeManager from "../components/ResumeManager";
+﻿import StudentProfileEditor from "../components/StudentProfileEditor";
+import ResumeManager from "../components/ResumeManager";
 import { useStudentActivity } from "../context/StudentActivityContext";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -288,13 +289,18 @@ export default function StudentDashboard() {
                 </p>
 
                 <p>
-                    <strong>LinkedIn:</strong>{" "}
-                    {profile.linkedin || "Not provided"}
-                </p>
+    <strong>LinkedIn:</strong>{" "}
+    {profile.linkedin || "Not provided"}
+</p>
 
-            </article>
+<StudentProfileEditor
+    profile={profile}
+    onUpdated={setProfile}
+/>
 
-            <ResumeManager key={user.id} />
+</article>
+
+<ResumeManager key={user.id} />
 
             <h2>Saved Jobs</h2>
 
