@@ -4,7 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
 
-    base: '/CampusConnect/',
+    base: process.env.RENDER === 'true'
+        ? '/'
+        : '/CampusConnect/',
 
     plugins: [
         react(),
