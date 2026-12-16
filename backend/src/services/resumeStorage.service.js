@@ -63,7 +63,12 @@ export async function uploadResumeFile(fileName, buffer) {
             });
 
         if (error) {
-            console.error("Cloud resume upload failed");
+            console.error("Cloud resume upload failed:", {
+    bucket: resumeBucket,
+    status: error.statusCode || error.status,
+    name: error.name,
+    message: error.message
+});
             throw createError(
                 "Resume storage unavailable",
                 503
@@ -159,3 +164,5 @@ export async function removeResumeFile(fileName) {
         }
     }
 }
+
+
