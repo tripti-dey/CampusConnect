@@ -67,7 +67,7 @@ export async function uploadResumeFile(fileName, buffer) {
     bucket: resumeBucket,
     status: error.statusCode || error.status,
     name: error.name,
-    message: error.message
+    operation: "upload"
 });
             throw createError(
                 "Resume storage unavailable",
@@ -164,5 +164,6 @@ export async function removeResumeFile(fileName) {
         }
     }
 }
+
 
 
